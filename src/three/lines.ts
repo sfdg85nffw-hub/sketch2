@@ -11,6 +11,8 @@ export interface LineLook {
   /** Length of one dash, in scene units. */
   dash?: number
   opacity?: number
+  /** On a light solid, the far side reads best as thin dark dashes with no edge. */
+  hiddenInk?: 'white' | 'dark'
 }
 
 /**
@@ -55,7 +57,8 @@ export function surfaceLines(polylines: readonly (readonly Vec3[])[], look: Line
     mesh.renderOrder = order
     group.add(mesh)
   }
-  if (look.hidden) {
+  if (look.hidden && look.hiddenInk === 'dark') add(0x101010, look.width * 0.75, 2, true)
+  else if (look.hidden) {
     add(0x101010, look.width + 1.2, 1, true)
     add(0xffffff, look.width * 0.7, 2, true)
   }

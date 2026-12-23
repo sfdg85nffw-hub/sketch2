@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** Stage 3. Starter photos (1.8) wait for network access to Openverse/Wikimedia; build everything that needs no photos first (skull, forms, Loomis lesson, color math), then call `update_environment` to ask for the hosts. Next concrete task: 3.1b planes version of the skull, then `src/features/skull/`.
+**Next step:** Stage 4.2: `src/features/loomis/LoomisScreen.tsx` (lesson, then photo fit with MediaPipe). Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -24,16 +24,16 @@ Statuses: not started, in progress, built, verified (say how).
 | 2.4 | Contact sheet, open photo in Loomis, Gesture, Color, Pen | built | |
 
 ## Stage 3: skull, then 3D forms
-| 3.1 | Extraction script and committed skull.glb, checksum verified | not started | |
+| 3.1 | Extraction script and committed skull.glb, checksum verified | verified | SHA-256 matches, 50 meshes, 58,172 triangles, 858 KB; looked at renders |
 |---|---|---|---|
-| 3.2 | Orbit, presets, random pose, lock | not started | |
-| 3.3 | Movable light, cast shadows, presets | not started | |
-| 3.4 | View modes: bone, clay, 3 and 5 value, planes, cross-contour | not started | |
-| 3.5 | Hide jaw, bone labels, Loomis overlay | not started | |
-| 3.6 | Timed skull | not started | |
-| 3.7 | Shared drawing layer | not started | |
-| 3.8 | Forms, contours, hidden lines, combinations | not started | |
-| 3.9 | Forms practice mode, ellipse explanation | not started | |
+| 3.2 | Orbit, presets, random pose, lock | verified | screenshots of every view mode, preset, labels and overlay |
+| 3.3 | Movable light, cast shadows, presets | verified | screenshots of every view mode, preset, labels and overlay |
+| 3.4 | View modes: bone, clay, 3 and 5 value, planes, cross-contour | verified | screenshots of every view mode, preset, labels and overlay |
+| 3.5 | Hide jaw, bone labels, Loomis overlay | verified | screenshots of every view mode, preset, labels and overlay |
+| 3.6 | Timed skull | verified | screenshot at 390 px |
+| 3.7 | Shared drawing layer | verified | drew with the pointer at 390 px |
+| 3.8 | Forms, contours, hidden lines, combinations | verified | screenshots of all ten forms, unit tests |
+| 3.9 | Forms practice mode, ellipse explanation | verified | screenshots of practice and ellipse modes |
 
 ## Stage 4: Loomis
 | 4.1 | Construction geometry with unit tests at several angles | not started | |
