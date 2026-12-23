@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** 1.8, the starter pack, is waiting for the user (see Gaps). Once there is a contact to give Wikimedia: write the hand-picked list `tools/starter-photos.json` (12 per subject; candidates under Gaps), run `STARTER_CONTACT=… node tools/starter-photos.mjs`, look at every photo, replace misfits. Then `npm run e2e -- --trace off photo-tools` and `npm run shots -- all`, and look at Loomis on 3 portraits, gesture on 3 figures, a recipe and a hatching plan of a real building.
+**Next step:** 1.8, the starter pack. The user agreed to give Wikimedia their address, but this environment only lets the user send it, so they run `STARTER_CONTACT=… node tools/starter-photos.mjs --look` themselves (or set `STARTER_CONTACT` in the environment). That fills `.starter/` (`index.json` and one JPEG each; git-ignored, so use it in the same session). Then: look at every photo, write `tools/starter-photos.json` with 12 per subject, run `node tools/starter-photos.mjs`, commit. Then `npm run e2e -- --trace off photo-tools` and `npm run shots -- all`, and look at Loomis on 3 portraits, gesture on 3 figures, a recipe and a hatching plan of a real building.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -79,7 +79,7 @@ Statuses: not started, in progress, built, verified (say how).
 ## Gaps found in the final review
 Open:
 - **Starter pack is empty** (1.8), so the app needs the user's own photos or a Pexels key, and these checks wait for it: Loomis on 3 starter portraits, gesture on 3 starter figures, a hatching plan of a real building. The photo tests in `e2e/photo-tools.spec.ts` pass with development photos standing in, but fail in the repo until the pack exists.
-  - Promising titles on Wikimedia Commons, not yet looked at. In "Photographs by Carol M. Highsmith" (public domain): "Dapper gentleman Joseph Daniel Clipper poses" (gesture), "Dancers limber up in the lobby of War Memorial Opera House" (gesture), "Dancers on stilts" (gesture), "Danny Kollaja…Lanky the Clown" (gesture), "Darwin St. Clair" (portrait), "David Johnson, photographed in Pueblo" (portrait), row houses in Baltimore and Washington, street scenes in Havana, Deadwood and Chinatown (architecture). In "Photographs by William P. Gottlieb": Billie Holiday, Ben Webster, Billy Strayhorn (portraits). In "Sports in the United States Marine Corps": soccer, archery (gesture). "Gunnery Sgt. Carlos P. Underwood performs a kata" was looked at: cut off at the waist, so not for gesture.
+  - 118 candidates are listed in `tools/starter-candidates.json`, none looked at yet, except "Gunnery Sgt. Carlos P. Underwood performs a kata": cut off at the waist, so not for gesture.
 - Never tried for lack of the thing itself: Pexels with a real key, a real tablet over https, calibration from a real swatch photo.
 
 Fixed:

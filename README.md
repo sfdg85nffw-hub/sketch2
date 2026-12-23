@@ -31,7 +31,7 @@ Then open http://localhost:5173.
 | `npm run preview` | serves the build, with offline support, on http://localhost:4173 |
 | `npm run check` | type check, lint, unit tests and build |
 | `npm run e2e -- --trace off` | opens every screen at phone, tablet and laptop size. Once, before the first run: `npx playwright install chromium` |
-| `STARTER_CONTACT=… node tools/starter-photos.mjs` | fetches the starter pack from the list in `tools/starter-photos.json`. Wikimedia asks for a contact address |
+| `node tools/starter-photos.mjs` | builds the starter pack. The steps are at the top of the file; the first asks for a contact address, because Wikimedia requires one |
 | `npm run shots -- all` | screenshots of every tool into `.shots/` |
 
 ## Getting a Pexels key
