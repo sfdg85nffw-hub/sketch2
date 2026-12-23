@@ -51,3 +51,16 @@ Choices made and why, including things that failed. Newest at the bottom of each
 - Starting paint colors and tinting strengths are my own estimates and are labeled "estimate" everywhere until calibrated.
 - Calibration: the sheet mirrors the box, two squares per pan. White balance from a bare-paper marker, plus a plane fitted to paper seen between squares to level uneven light. The diluted square sets the paint's tinting strength.
 - Phone bottom bar: Practice, Loomis, Gesture, Color, More. Skull, Forms and Pen are under More.
+
+## Fude pen
+
+- The plan is computed in a web worker on a copy of the photo 900 px long, so sliders stay smooth.
+- Line widths are millimeters on an A5 page (long side 200 mm), taken from my nib's settings. Flipped = thinnest, steep = a little above that, low = thickest.
+- Head photos: strokes lie on the planes of the fitted Loomis head and wrap round its upright axis, tipped 32 degrees so they don't read as wrinkles. The head gets its own share of the lines, and its features come last, as accents.
+- Buildings: straight edges are found first, then up to two vanishing points. Strokes run to the nearest wall's point; sloped edges (roofs, gables) steer what is right beside them. Level lines are ignored while looking for receding walls and count as a head-on wall afterward.
+- Anything else: strokes follow the edges around them, and slant the easy way where nothing gives a direction.
+- The darkest zone becomes dense cross-hatching instead of black when it covers over 45% of the page or isn't really dark.
+- A drag turns the connected area under it. A switch turns every area with that number.
+- Washes are previewed in gray, since value is what they are for there. Color recipes are one tap away.
+- With ink that isn't waterproof the wash defaults to paint first; "let it bleed" shows roughly what will happen.
+- During a timed run the photo stays on the stage and the plan is one tap away, because I draw from the photo.

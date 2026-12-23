@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** Stage 7: `src/lib/pen/` (zones, direction field, strokes, staged plan) then `src/features/pen/`. Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
+**Next step:** Stage 8.1: hand-written service worker with a generated file list, `tools/shots.mjs`, then `e2e/`. After that 1.8: call `update_environment` for the photo hosts, fetch, look at and credit the starter photos.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -62,12 +62,12 @@ Statuses: not started, in progress, built, verified (say how).
 | 6.7 | Calibration flow | verified | unit test with a tilted photo in warm uneven light; went through the flow with a made-up swatch photo, not yet a real one |
 
 ## Stage 7: fude pen
-| 7.1 | Pen basics diagram and pen settings | not started | |
+| 7.1 | Pen basics diagram and pen settings | verified | looked at at 1440 px; settings also on the Settings screen |
 |---|---|---|---|
-| 7.2 | Value zones and treatments | not started | |
-| 7.3 | Direction field, arrows, redirect by dragging | not started | |
-| 7.4 | Staged line preview | not started | |
-| 7.5 | Approaches, wash advice, time-boxed plans | not started | |
+| 7.2 | Value zones and treatments | verified | unit tests; screenshots of portrait, figures and a drawn building at all widths |
+| 7.3 | Direction field, arrows, redirect by dragging | verified | unit tests (walls run to their vanishing points, strokes lean with the head); drag tried in the browser |
+| 7.4 | Staged line preview | verified | looked at all five stages on 2 portraits, 2 figures, 1 drawn building. Real buildings wait for the starter photos |
+| 7.5 | Approaches, wash advice, time-boxed plans | verified | unit tests; wash, bleed, time plan and timed run looked at |
 
 ## Stage 8: offline, accessibility, README
 | 8.1 | PWA, precache, install | not started | |

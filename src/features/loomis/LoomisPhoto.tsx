@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { clearFit, loadFit, saveFit } from '../../lib/db'
-import { findFace, findPose, headCrop } from '../../lib/detect/vision'
+import { clearFit, saveFit } from '../../lib/db'
 import { buildConstruction, restingBody } from '../../lib/loomis/construction'
-import { fitHead, startingFit, type HeadFit } from '../../lib/loomis/fit'
+import { detectedHead, findHead, type HeadState } from '../../lib/loomis/find'
+import { startingFit, type HeadFit } from '../../lib/loomis/fit'
 import { headNotes } from '../../lib/loomis/notes'
 import { paintHead } from '../../lib/loomis/paint'
 import { projectHead } from '../../lib/loomis/project'
@@ -18,21 +18,12 @@ import { PhotoStage, type PhotoStageHandle, type StagePointer, type View } from 
 import { Workspace } from '../../ui/Workspace'
 import { STEP_TITLES, leanWord, wrap } from './LoomisLesson'
 
-type Source = 'found' | 'unsure' | 'manual' | 'none'
-interface State {
-  fit: HeadFit
-  source: Source
-  doubts: string[]
-}
 type Grip = 'move' | 'face' | 'size' | 'lean'
-
-/** What the detectors said about each photo, so coming back to one is instant. */
-const known = new Map<string, State>()
 
 export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
   const p = usePhoto('loomis')
   const [choosing, setChoosing] = useState(false)
-  const [state, setState] = useState<State | null>(null)
+  const [state, setState] = useState<HeadState | null>(null)
   const [failed, setFailed] = useState(false)
   const [adjust, setAdjust] = useState(false)
   const [step, setStep] = useState(0)
@@ -59,37 +50,17 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
     setAdjust(false)
     drawing.clear()
     const [w, h] = [img.naturalWidth, img.naturalHeight]
-    const show = (s: State) => {
+    const show = (s: HeadState) => {
       if (!live) return
       setState(s)
       setAdjust(s.source === 'none')
       showHead(s.fit, w, h)
     }
-    void (async () => {
-      const saved = await loadFit<HeadFit>('loomis', id)
-      if (saved) return show({ fit: saved, source: 'manual', doubts: [] })
-      const before = known.get(id)
-      if (before) return show(before)
-      try {
-        const pose = await findPose(img)
-        const face = await findFace(img, pose ? headCrop(pose, w, h) : null)
-        let s: State
-        if (face) {
-          const f = fitHead(face, pose)
-          const doubts = face.zoomed ? [...f.doubts, 'I had to search hard to find a face'] : f.doubts
-          s = { fit: f, source: doubts.length ? 'unsure' : 'found', doubts }
-        } else {
-          const crop = pose && headCrop(pose, w, h)
-          s = { fit: startingFit(w, h, crop ? { center: [crop.x + crop.w / 2, crop.y + crop.h * 0.42], radius: crop.w * 0.27 } : null), source: 'none', doubts: [] }
-        }
-        known.set(id, s)
-        show(s)
-      } catch {
-        if (!live) return
-        setFailed(true)
-        show({ fit: startingFit(w, h), source: 'none', doubts: [] })
-      }
-    })()
+    findHead(id, img).then(show, () => {
+      if (!live) return
+      setFailed(true)
+      show({ fit: startingFit(w, h), source: 'none', doubts: [], person: false })
+    })
     return () => {
       live = false
     }
@@ -106,9 +77,9 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
   const reset = () => {
     if (!id) return
     void clearFit('loomis', id)
-    const before = known.get(id)
+    const before = detectedHead(id)
     if (before) setState(before)
-    else if (img) setState({ fit: startingFit(img.naturalWidth, img.naturalHeight), source: 'none', doubts: [] })
+    else if (img) setState({ fit: startingFit(img.naturalWidth, img.naturalHeight), source: 'none', doubts: [], person: false })
   }
 
   const fit = state?.fit
@@ -257,7 +228,7 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
   )
 }
 
-function Status({ state, failed, adjusting, onAdjust }: { state: State; failed: boolean; adjusting: boolean; onAdjust: () => void }) {
+function Status({ state, failed, adjusting, onAdjust }: { state: HeadState; failed: boolean; adjusting: boolean; onAdjust: () => void }) {
   if (state.source === 'manual') return <p className="note">✎ Your own fit, saved for this photo.</p>
   if (state.source === 'found') return <p className="note">Placed by the app. Check it against the photo and adjust it if a line is off.</p>
   return (

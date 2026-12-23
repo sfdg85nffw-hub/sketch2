@@ -206,3 +206,21 @@ export function paintCallouts(ctx: CanvasRenderingContext2D, labels: readonly La
   })
   ctx.restore()
 }
+
+/** A zone or color number in a disc. The chosen one is larger and reversed. */
+export function numberTag(ctx: CanvasRenderingContext2D, [x, y]: Vec2, text: string, on = false) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(x, y, on ? 16 : 12.5, 0, Math.PI * 2)
+  ctx.fillStyle = on ? '#101010' : '#ffffff'
+  ctx.strokeStyle = on ? '#ffffff' : '#101010'
+  ctx.lineWidth = on ? 3 : 2
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = on ? '#ffffff' : '#101010'
+  ctx.font = `700 ${on ? 17 : 14}px 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, x, y + 1)
+  ctx.restore()
+}

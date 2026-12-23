@@ -6,6 +6,7 @@ import { FAMILIES, nameColor, sentenceCase, type Family } from '../../lib/color/
 import { colorMap, familyShares, findColor, valueView, type Patch, type Pixels } from '../../lib/color/regions'
 import { averageRgb, rgbToHex, type Rgb } from '../../lib/color/space'
 import { clamp, type Vec2 } from '../../lib/math/vec'
+import { numberTag } from '../../lib/paintLines'
 import { imagePixels, makeCanvas } from '../../lib/photos/image'
 import { usePhoto } from '../../lib/photos/usePhoto'
 import { useSettings } from '../../lib/settings'
@@ -330,23 +331,6 @@ function hatch(ctx: CanvasRenderingContext2D, mask: HTMLCanvasElement, v: View, 
   g.globalCompositeOperation = 'destination-in'
   g.drawImage(mask, v.x, v.y, w, h)
   ctx.drawImage(c, 0, 0, v.width, v.height)
-}
-
-function numberTag(ctx: CanvasRenderingContext2D, [x, y]: Vec2, text: string, on = false) {
-  ctx.save()
-  ctx.beginPath()
-  ctx.arc(x, y, on ? 16 : 12.5, 0, Math.PI * 2)
-  ctx.fillStyle = on ? '#101010' : '#ffffff'
-  ctx.strokeStyle = on ? '#ffffff' : '#101010'
-  ctx.lineWidth = on ? 3 : 2
-  ctx.fill()
-  ctx.stroke()
-  ctx.fillStyle = on ? '#ffffff' : '#101010'
-  ctx.font = `700 ${on ? 17 : 14}px 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(text, x, y + 1)
-  ctx.restore()
 }
 
 /** The sampled area, and while dragging a magnifier clear of the finger with the answer written on it. */

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { PexelsError, searchPexels } from '../../lib/photos/pexels'
 import { updateSettings, useSettings, type VisionType } from '../../lib/settings'
 import { Button, Segmented, Toggle } from '../../ui/controls'
+import { href } from '../../app/router'
+import { PenSettings } from '../pen/PenSettings'
 import { Credits } from './Credits'
 
 const VISION: readonly { value: VisionType; label: string }[] = [
@@ -69,6 +71,19 @@ export default function SettingsScreen() {
           <Toggle label="Use my photos" checked={s.sources.uploads} onChange={source('uploads')} />
           <Toggle label="Use the starter pack" checked={s.sources.starter} onChange={source('starter')} />
           <Toggle label="Prefer photos shaped like my screen" hint="Asks Pexels for upright photos on an upright screen, wide ones on a wide screen" checked={s.matchScreen} onChange={(matchScreen) => updateSettings({ matchScreen })} />
+        </section>
+        <section>
+          <h2>Paint box</h2>
+          <p className="soft">Recipes use the pans in your box, in your order. Measured swatches replace the starting estimates.</p>
+          <div className="row">
+            <a className="btn" href={href('color', { view: 'box' })}>My box</a>
+            <a className="btn" href={href('color', { view: 'calibrate' })}>Calibrate my paints</a>
+          </div>
+        </section>
+        <section>
+          <h2>Fude pen</h2>
+          <PenSettings />
+          <p><a href={href('pen', { view: 'basics' })}>How to measure my nib</a></p>
         </section>
         <Credits />
       </div>
