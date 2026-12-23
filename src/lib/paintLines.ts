@@ -207,6 +207,33 @@ export function paintCallouts(ctx: CanvasRenderingContext2D, labels: readonly La
   ctx.restore()
 }
 
+/**
+ * Where a number can be seen. The corners of the stage hold buttons and the photo credit, so a number that falls there
+ * moves to the nearest open spot of its own area. `labels` is the area map drawn at `x, y` with `k` pixels per cell.
+ */
+export function clearSpot(
+  [px, py]: Vec2,
+  stage: { width: number; height: number; x: number; y: number },
+  map: { width: number; height: number; labels: Uint8Array },
+  k: number,
+): Vec2 {
+  const covered = (x: number, y: number) => (y < 78 && (x < 146 || x > stage.width - 84)) || (y > stage.height - 46 && x < 200)
+  if (px < 0 || py < 0 || px > stage.width || py > stage.height || !covered(px, py)) return [px, py]
+  const label = (x: number, y: number) => {
+    const [cx, cy] = [Math.floor((x - stage.x) / k), Math.floor((y - stage.y) / k)]
+    return cx < 0 || cy < 0 || cx >= map.width || cy >= map.height ? -1 : map.labels[cy * map.width + cx]
+  }
+  const own = label(px, py)
+  for (let r = 12; r <= 200; r += 12)
+    for (let i = 0; i < 16; i++) {
+      const [x, y] = [px + r * Math.cos((i * Math.PI) / 8), py + r * Math.sin((i * Math.PI) / 8)]
+      if (x < 14 || y < 14 || x > stage.width - 14 || y > stage.height - 14 || covered(x, y)) continue
+      // The area has to reach under the whole disc, or the number would seem to belong to its neighbor.
+      if ([[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].every(([a, b]) => label(x + (a as number), y + (b as number)) === own)) return [x, y]
+    }
+  return [px, py]
+}
+
 /** A zone or color number in a disc. The chosen one is larger and reversed. */
 export function numberTag(ctx: CanvasRenderingContext2D, [x, y]: Vec2, text: string, on = false) {
   ctx.save()

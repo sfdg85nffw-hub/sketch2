@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { href } from '../../app/router'
 import { clearFit, loadFit, saveFit } from '../../lib/db'
 import type { Vec2 } from '../../lib/math/vec'
-import { numberTag, paintLine } from '../../lib/paintLines'
+import { clearSpot, numberTag, paintLine } from '../../lib/paintLines'
 import type { Request, Result, Turn } from '../../lib/pen/engine'
 import { arrowPath, INK, linesOf, PAPER, paintWash, ribbon, zoneSheet } from '../../lib/pen/paint'
 import { APPROACHES, clock, inkWarning, stagesFor, timePlan, type Approach, type Kind, type Order, type Stage, type TimeBox } from '../../lib/pen/plan'
@@ -141,7 +141,7 @@ export function PenPhoto() {
     if (tab !== 'drawing')
       for (const z of result.zones.zones)
         z.patches.slice(0, 6).forEach((s, i) => {
-          if (i === 0 || s.room * k > 17) numberTag(ctx, on([s.at[0] + 0.5, s.at[1] + 0.5]), String(z.number))
+          if (i === 0 || s.room * k > 17) numberTag(ctx, clearSpot(on([s.at[0] + 0.5, s.at[1] + 0.5]), v, result.zones, k), String(z.number))
         })
   }
 

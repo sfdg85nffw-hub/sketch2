@@ -6,7 +6,7 @@ import { FAMILIES, nameColor, sentenceCase, type Family } from '../../lib/color/
 import { colorMap, familyShares, findColor, valueView, type Patch, type Pixels } from '../../lib/color/regions'
 import { averageRgb, rgbToHex, type Rgb } from '../../lib/color/space'
 import { clamp, type Vec2 } from '../../lib/math/vec'
-import { numberTag } from '../../lib/paintLines'
+import { clearSpot, numberTag } from '../../lib/paintLines'
 import { imagePixels, makeCanvas } from '../../lib/photos/image'
 import { usePhoto } from '../../lib/photos/usePhoto'
 import { useSettings } from '../../lib/settings'
@@ -119,14 +119,14 @@ export function ColorPhoto() {
     if (found && layers?.mask && found.spots.length) {
       hatch(ctx, layers.mask, v, w, h)
       if (layers.edges) ctx.drawImage(layers.edges, v.x, v.y, w, h)
-      found.spots.slice(0, 5).forEach((s, i) => numberTag(ctx, at(s.at, found), String(i + 1)))
+      found.spots.slice(0, 5).forEach((s, i) => numberTag(ctx, clearSpot(at(s.at, found), v, { ...found, labels: found.mask }, w / found.width), String(i + 1)))
     }
     if (map && layers?.edges) {
       ctx.drawImage(layers.edges, v.x, v.y, w, h)
-      for (const r of map.regions) for (const s of labelSpots(r.spots, map.width * map.height)) numberTag(ctx, at(s.at, map), String(r.number), r.number === region)
+      for (const r of map.regions) for (const s of labelSpots(r.spots, map.width * map.height)) numberTag(ctx, clearSpot(at(s.at, map), v, map, w / map.width), String(r.number), r.number === region)
     }
     if (values) for (const s of values.spots) if ((s.room / values.width) * w > 13) numberTag(ctx, at(s.at, values), String(s.value))
-    if (spot && region === null && (mode === 'identify' || dragging)) loupe(ctx, v, img, v.toScreen(spot), SIZES[size], dragging, named ? `${sentenceCase(named.name)}, value ${named.value}` : '')
+    if (spot && region === null) loupe(ctx, v, img, v.toScreen(spot), SIZES[size], dragging, named ? `${sentenceCase(named.name)}, value ${named.value}` : '')
   }
 
   const move = (e: StagePointer) => {
