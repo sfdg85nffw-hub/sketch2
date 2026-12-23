@@ -284,7 +284,7 @@ export function neckAndShoulders(head: Mat3, body: Body): Stroke3[] {
   for (const x of [1, -1]) {
     const side = x > 0 ? 'r' : 'l'
     const line = (id: string, points: Vec3[], more: Partial<Stroke3> = {}) => out.push({ id: `${id}-${side}`, step: 10, kind: 'main', points: smooth(points, 8), ...more })
-    line('neck', [h([0.62 * x, -0.62, -0.12]), add(scale(h([0.5 * x, -0.95, -0.12]), 0.55), scale(b(0.52 * x, 0.75, -0.2), 0.45)), b(0.56 * x, 0.42, -0.2), b(0.95 * x, 0.16, -0.25), b(1.9 * x, -0.12, -0.2), b(2.2 * x, -0.42, -0.15), b(2.32 * x, -1, -0.1)], { label: 'Shoulder', labelAt: 0.8 })
+    line('neck', [h([0.62 * x, -0.62, -0.12]), add(scale(h([0.5 * x, -0.95, -0.12]), 0.55), scale(b(0.52 * x, 0.75, -0.2), 0.45)), b(0.6 * x, 0.4, -0.2), b(1.05 * x, 0.12, -0.25), b(1.75 * x, -0.1, -0.2), b(2.12 * x, -0.4, -0.15), b(2.28 * x, -1.05, -0.1)], { label: 'Shoulder', labelAt: 0.8 })
     line('neck-muscle', [h([0.6 * x, -0.66, -0.16]), add(scale(h([0.42 * x, -0.95, 0.1]), 0.5), scale(b(0.3 * x, 0.55, 0), 0.5)), b(0.08 * x, 0, 0)], { label: 'Neck muscle', labelAt: 0.5 })
     line('collarbone', [b(0.1 * x, 0, 0), b(0.7 * x, 0.02, 0.08), b(1.25 * x, 0.1, -0.02), b(1.85 * x, 0.02, -0.15)], { label: 'Collarbone', labelAt: 0.6 })
   }

@@ -101,3 +101,105 @@ export function paintLabels(ctx: CanvasRenderingContext2D, labels: readonly Labe
   }
   ctx.restore()
 }
+
+/** Drag handles, each with its name on whichever side is free of the other handles and names. */
+export function paintHandles(ctx: CanvasRenderingContext2D, handles: readonly { at: Vec2; name: string }[], width: number, radius = 11): void {
+  type Box = readonly [number, number, number, number]
+  const hits = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+  const dots: Box[] = handles.map(({ at: [x, y] }) => [x - radius - 2, y - radius - 2, x + radius + 2, y + radius + 2])
+  const names: Box[] = []
+  ctx.save()
+  ctx.setLineDash([])
+  ctx.font = "600 13px 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif"
+  ctx.textBaseline = 'middle'
+  handles.forEach(({ at: [x, y], name }, i) => {
+    if (!name) return
+    const w = ctx.measureText(name).width + 12
+    const gap = radius + 5
+    const sides: Box[] = [
+      [x + gap, y - 11, x + gap + w, y + 11],
+      [x - gap - w, y - 11, x - gap, y + 11],
+      [x - w / 2, y - gap - 22, x + w / 2, y - gap],
+      [x - w / 2, y + gap, x + w / 2, y + gap + 22],
+    ]
+    const inside = sides.filter((s) => s[0] >= 2 && s[2] <= width - 2)
+    const free = inside.find((s) => !names.some((n) => hits(s, n)) && !dots.some((d, j) => j !== i && hits(s, d)))
+    names.push(free ?? inside[0] ?? sides[0]!)
+  })
+  for (const { at } of handles) {
+    ctx.beginPath()
+    ctx.arc(at[0], at[1], radius, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 4
+    ctx.stroke()
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(at[0], at[1], radius * 0.4, 0, Math.PI * 2)
+    ctx.fillStyle = '#101010'
+    ctx.fill()
+  }
+  handles
+    .filter((h) => h.name)
+    .forEach(({ name }, i) => {
+      const [x0, y0, x1, y1] = names[i]!
+      ctx.fillStyle = 'rgba(16,16,16,0.9)'
+      ctx.beginPath()
+      ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 5)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(name, x0 + 6, (y0 + y1) / 2 + 1)
+    })
+  ctx.restore()
+}
+
+/** Labels in two columns beside a subject, joined to it by leader lines, so they never cover it. */
+export function paintCallouts(ctx: CanvasRenderingContext2D, labels: readonly LabelSpot[], box: { left: number; right: number }, width: number, height: number, size = 14): void {
+  ctx.save()
+  ctx.font = `600 ${size}px 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif`
+  ctx.textBaseline = 'middle'
+  ctx.setLineDash([])
+  const row = size + 14
+  const middle = (box.left + box.right) / 2
+  const half = Math.ceil(labels.length / 2)
+  const byX = [...labels].sort((a, b) => a.x - b.x)
+  const split = [byX.slice(0, half), byX.slice(half)]
+  split.forEach((column, i) => {
+    const onLeft = i === 0
+    column.sort((a, b) => a.y - b.y)
+    // Start at the level of what is named, then push down, then pull the overflow back up.
+    const ys = column.map((l) => l.y)
+    for (let k = 1; k < ys.length; k++) ys[k] = Math.max(ys[k] as number, (ys[k - 1] as number) + row)
+    let limit = height - row
+    for (let k = ys.length - 1; k >= 0; k--) {
+      ys[k] = Math.min(ys[k] as number, limit)
+      limit = (ys[k] as number) - row
+    }
+    column.forEach((l, k) => {
+      const w = ctx.measureText(l.text).width + 14
+      const y = ys[k] as number
+      const x = onLeft ? Math.max(4, Math.min(box.left, middle) - 14 - w) : Math.min(width - w - 4, box.right + 14)
+      const from: Vec2 = [onLeft ? x + w : x, y]
+      for (const [color, lineWidth] of [['#101010', 3.6], ['#ffffff', 1.3]] as const) {
+        ctx.strokeStyle = color
+        ctx.lineWidth = lineWidth
+        tracePath(ctx, [[l.x, l.y], from])
+        ctx.stroke()
+      }
+      ctx.beginPath()
+      ctx.arc(l.x, l.y, 3.2, 0, Math.PI * 2)
+      ctx.fillStyle = '#ffffff'
+      ctx.strokeStyle = '#101010'
+      ctx.lineWidth = 1.5
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = 'rgba(16,16,16,0.9)'
+      ctx.beginPath()
+      ctx.roundRect(x, y - size / 2 - 5, w, size + 10, 5)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(l.text, x + 7, y + 1)
+    })
+  })
+  ctx.restore()
+}

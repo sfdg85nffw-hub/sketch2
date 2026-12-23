@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** Stage 4.2: `src/features/loomis/LoomisScreen.tsx` (lesson, then photo fit with MediaPipe). Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
+**Next step:** Stage 5.1: gesture strokes from the pose detector (`src/lib/gesture/`), then `src/features/gesture/`. Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -36,12 +36,12 @@ Statuses: not started, in progress, built, verified (say how).
 | 3.9 | Forms practice mode, ellipse explanation | verified | screenshots of practice and ellipse modes |
 
 ## Stage 4: Loomis
-| 4.1 | Construction geometry with unit tests at several angles | not started | |
+| 4.1 | Construction geometry with unit tests at several angles | verified | unit tests at five angles; looked at renders |
 |---|---|---|---|
-| 4.2 | Lesson: 10 steps, presets, rotation | not started | |
-| 4.3 | Face detection, fit to landmarks | not started | |
-| 4.4 | Ten steps on the photo with head-specific notes, checked for geometry | not started | |
-| 4.5 | Manual fit: drag, rotate, scale; path when no face is found | not started | |
+| 4.2 | Lesson: 10 steps, presets, rotation | verified | screenshots at 1440 and 390 px |
+| 4.3 | Face detection, fit to landmarks | verified | screenshots on MediaPipe test portraits; starter portraits still to do |
+| 4.4 | Ten steps on the photo with head-specific notes, checked for geometry | verified | unit tests on notes; screenshots of steps 7 to 10 |
+| 4.5 | Manual fit: drag, rotate, scale; path when no face is found | verified | screenshots of a profile with no face found and a sideways head |
 
 ## Stage 5: gesture
 | 5.1 | Pose detection, confidence shown | not started | |

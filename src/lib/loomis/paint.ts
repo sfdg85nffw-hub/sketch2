@@ -1,5 +1,5 @@
 import type { Vec2 } from '../math/vec'
-import { paintLabels, paintLine, tracePath, type LabelSpot } from '../paintLines'
+import { paintCallouts, paintLabels, paintLine, tracePath, type LabelSpot } from '../paintLines'
 import type { FlatHead } from './project'
 
 export interface HeadPaint {
@@ -18,6 +18,8 @@ export interface HeadPaint {
   /** Line width multiplier for the viewing size. */
   line?: number
   labelSize?: number
+  /** Break every line up, to show the fit is a guess. */
+  unsure?: boolean
 }
 
 export function paintHead(ctx: CanvasRenderingContext2D, head: FlatHead, o: HeadPaint): void {
@@ -55,7 +57,7 @@ export function paintHead(ctx: CanvasRenderingContext2D, head: FlatHead, o: Head
         paintLine(ctx, run.points.map(map), {
           width: base * line * (hidden ? 0.75 : 1),
           alpha: (now ? 1 : 0.5) * (hidden ? 0.5 : 1),
-          ...(hidden ? { dash: [5 * line, 5 * line] } : {}),
+          ...(hidden ? { dash: [5 * line, 5 * line] } : o.unsure ? { dash: [16 * line, 6 * line] } : {}),
         })
       }
     }
@@ -73,6 +75,9 @@ export function paintHead(ctx: CanvasRenderingContext2D, head: FlatHead, o: Head
     for (const p of [...head.planes].reverse()) {
       add(p.name, [p.points.reduce((a, q) => a + q[0], 0) / p.points.length, p.points.reduce((a, q) => a + q[1], 0) / p.points.length])
     }
+    const xs = head.strokes.flatMap((s) => (s.step < 10 ? s.runs.flatMap((r) => r.points.map((p) => map(p)[0])) : []))
+    paintCallouts(ctx, labels, { left: Math.min(...xs), right: Math.max(...xs) }, o.width, o.height, o.labelSize)
+    return
   }
   paintLabels(ctx, labels, o.width, o.height, o.labelSize)
 }
