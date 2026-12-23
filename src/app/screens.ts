@@ -15,6 +15,7 @@ export interface Screen {
 
 export const SCREENS: Screen[] = [
   { path: 'practice', name: 'Practice', icon: 'practice', about: 'Timed poses from real photos', primary: true, view: lazy(() => import('../features/practice/PracticeScreen')) },
+  { path: 'skull', name: 'Skull', icon: 'skull', about: 'A 3D skull to light and turn', primary: true, view: lazy(() => import('../features/skull/SkullScreen')) },
   { path: 'photos', name: 'Photos', icon: 'photos', about: 'Your uploads and the starter pack', primary: false, view: lazy(() => import('../features/photos/PhotosScreen')) },
   { path: 'settings', name: 'Settings', icon: 'settings', about: 'Color vision, Pexels key, paint box, pen, credits', primary: false, view: lazy(() => import('../features/settings/SettingsScreen')) },
 ]

@@ -59,6 +59,11 @@ function morph(src, r, grow) {
   const off = []
   for (let z = -r; z <= r; z++) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y + z * z <= r * r + 0.5) off.push([x, y, z])
   const out = new Uint8Array(size).fill(grow ? 0 : 1)
+  // The border is always empty, or eroding would leave a solid box around everything.
+  if (!grow)
+    for (let z = 0; z < N[2]; z++)
+      for (let y = 0; y < N[1]; y++)
+        for (let x = 0; x < N[0]; x++) if (Math.min(x, y, z, N[0] - 1 - x, N[1] - 1 - y, N[2] - 1 - z) < r) out[at(x, y, z)] = 0
   for (let z = r; z < N[2] - r; z++)
     for (let y = r; y < N[1] - r; y++)
       for (let x = r; x < N[0] - r; x++)

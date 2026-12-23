@@ -40,7 +40,7 @@ a { color: var(--text); text-underline-offset: 3px; }
 
 /* ---------- Shell ---------- */
 .app { height: 100dvh; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
-.app > main { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.app > main { min-width: 0; min-height: 0; position: relative; overflow: clip; }
 .nav { grid-row: 2; display: flex; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .nav a, .nav button {
   flex: 1; min-height: 60px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -101,7 +101,7 @@ a { color: var(--text); text-underline-offset: 3px; }
 .seg input:checked + .face::before { content: '✓'; font-weight: 700; }
 .seg input:focus-visible + .face { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #000; }
 
-.toggle { display: flex; align-items: center; gap: 12px; min-height: var(--tap); cursor: pointer; }
+.toggle { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--tap); cursor: pointer; }
 .toggle input { position: absolute; opacity: 0; }
 .toggle .track { flex: none; width: 52px; height: 30px; border-radius: 15px; background: var(--raised); border: 1.5px solid #9a9a9a; position: relative; }
 .toggle .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #b5b5b5; transition: transform 0.15s; }
@@ -239,3 +239,21 @@ dialog.sheet .body { overflow-y: auto; padding: 18px 20px 28px; display: grid; g
 @media (max-width: 470px) { .pose:not(.quiet) .credit { bottom: 132px; } }
 .openin { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .openin .btn { padding: 6px 4px; font-size: 0.92rem; }
+
+/* ---------- Light control ---------- */
+.lightpad { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.lightpad .ball { width: 124px; height: 124px; border-radius: 50%; position: relative; touch-action: none; cursor: grab; border: 2px solid #f4f4f4; }
+.lightpad .ring { position: absolute; inset: 15.4%; border-radius: 50%; border: 1.5px dashed #f4f4f4; mix-blend-mode: difference; pointer-events: none; }
+.lightpad .dot { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #fff; border: 4px solid #161616; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+
+/* ---------- Timed skull: the stage takes the whole screen ---------- */
+.timed .work { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.timed .work > .panel, .timed .stage-tools { display: none; }
+.timed-hud { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.timed-hud .btn { pointer-events: auto; }
+.timed-hud .btn:not(.primary) { background: rgb(28 28 28 / 0.88); }
+.timed-hud .top { position: absolute; top: 0; left: 0; right: 0; padding: 10px; }
+.timed-hud .top { align-items: start; flex-wrap: nowrap; }
+.timed-hud .top .row { justify-content: flex-end; }
+.timed-hud .bottom { position: absolute; bottom: 7px; left: 0; right: 0; padding: 10px; justify-content: center; }
+.badge.time { min-height: 48px; white-space: nowrap; font-size: 1rem; }
