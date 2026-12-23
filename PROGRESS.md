@@ -1,27 +1,27 @@
 # Progress
 
-**Next step:** Stage 1, task 1.1: scaffold Vite + React + TypeScript strict + ESLint + Vitest + Playwright in the repo root, so `npm run check` passes on an empty app shell.
+**Next step:** Stage 3. Starter photos (1.8) wait for network access to Openverse/Wikimedia; build everything that needs no photos first (skull, forms, Loomis lesson, color math), then call `update_environment` to ask for the hosts. Next concrete task: 3.1b planes version of the skull, then `src/features/skull/`.
 
 Statuses: not started, in progress, built, verified (say how).
 
 ## Stage 1: scaffold, settings, storage, photo sources
 | # | Task | Status | Verified by |
 |---|---|---|---|
-| 1.1 | Scaffold, strict TS, lint, unit tests, e2e, screenshots script | not started | |
-| 1.2 | Design tokens, navigation at 390/820/1440 | not started | |
-| 1.3 | Settings (localStorage), including color vision type and Pexels key | not started | |
-| 1.4 | IndexedDB: uploads, history, seen photos, calibration | not started | |
-| 1.5 | Uploads with EXIF rotation baked in | not started | |
-| 1.6 | Pexels source, 25 phrases per subject | not started | |
-| 1.7 | No-repeat picker with unit tests | not started | |
+| 1.1 | Scaffold, strict TS, lint, unit tests, e2e, screenshots script | built | |
+| 1.2 | Design tokens, navigation at 390/820/1440 | built | |
+| 1.3 | Settings (localStorage), including color vision type and Pexels key | built | |
+| 1.4 | IndexedDB: uploads, history, seen photos, calibration | built | |
+| 1.5 | Uploads with EXIF rotation baked in | built | |
+| 1.6 | Pexels source, 25 phrases per subject | built | |
+| 1.7 | No-repeat picker with unit tests | verified | unit tests |
 | 1.8 | Starter pack: 12 photos per subject, CC0 or PD, every one looked at | not started | |
 
 ## Stage 2: timed practice
-| 2.1 | Setup screen: subject, minutes, count; start in two taps | not started | |
+| 2.1 | Setup screen: subject, minutes, count; start in two taps | built | |
 |---|---|---|---|
-| 2.2 | Timer from timestamps, unit tests with pause and background | not started | |
-| 2.3 | Session screen: pause, skip, previous, flip, grayscale, grid, time bar, chime, gap, preload, wake lock | not started | |
-| 2.4 | Contact sheet, open photo in Loomis, Gesture, Color, Pen | not started | |
+| 2.2 | Timer from timestamps, unit tests with pause and background | verified | unit tests |
+| 2.3 | Session screen: pause, skip, previous, flip, grayscale, grid, time bar, chime, gap, preload, wake lock | built | |
+| 2.4 | Contact sheet, open photo in Loomis, Gesture, Color, Pen | built | |
 
 ## Stage 3: skull, then 3D forms
 | 3.1 | Extraction script and committed skull.glb, checksum verified | not started | |

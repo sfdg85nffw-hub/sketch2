@@ -1,0 +1,20 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import type { IconName } from '../ui/icons'
+
+export interface Screen {
+  path: string
+  /** Short name for the navigation. */
+  name: string
+  icon: IconName
+  /** One line for the "More" sheet. */
+  about: string
+  /** Shown in the bottom bar on a phone. The rest sit behind "More". */
+  primary: boolean
+  view: LazyExoticComponent<ComponentType>
+}
+
+export const SCREENS: Screen[] = [
+  { path: 'practice', name: 'Practice', icon: 'practice', about: 'Timed poses from real photos', primary: true, view: lazy(() => import('../features/practice/PracticeScreen')) },
+  { path: 'photos', name: 'Photos', icon: 'photos', about: 'Your uploads and the starter pack', primary: false, view: lazy(() => import('../features/photos/PhotosScreen')) },
+  { path: 'settings', name: 'Settings', icon: 'settings', about: 'Color vision, Pexels key, paint box, pen, credits', primary: false, view: lazy(() => import('../features/settings/SettingsScreen')) },
+]
