@@ -181,6 +181,7 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
                   image={img}
                   label={`${photo?.alt ?? 'Photo'}. ${notes?.summary ?? ''}`}
                   paint={paint}
+                  onView={drawing.follow}
                   onDown={onDown}
                   onMove={onMove}
                   onUp={() => (grip.current = null)}

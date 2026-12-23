@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** Stage 5.1: gesture strokes from the pose detector (`src/lib/gesture/`), then `src/features/gesture/`. Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
+**Next step:** Stage 6.1: color naming and value scale in `src/lib/color/`, with unit tests. Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -44,12 +44,12 @@ Statuses: not started, in progress, built, verified (say how).
 | 4.5 | Manual fit: drag, rotate, scale; path when no face is found | verified | screenshots of a profile with no face found and a sideways head |
 
 ## Stage 5: gesture
-| 5.1 | Pose detection, confidence shown | not started | |
+| 5.1 | Pose detection, confidence shown | verified | screenshots on two test figures; starter figures still to do |
 |---|---|---|---|
-| 5.2 | Stroke building: flowing curves, thick to thin | not started | |
-| 5.3 | Next/Back reveal, animated, one sentence each | not started | |
-| 5.4 | Draggable control points, tap-to-place path | not started | |
-| 5.5 | Try first mode and compare | not started | |
+| 5.2 | Stroke building: flowing curves, thick to thin | verified | unit tests; screenshots of all nine steps |
+| 5.3 | Next/Back reveal, animated, one sentence each | verified | screenshots; sentences read against the pose |
+| 5.4 | Draggable control points, tap-to-place path | verified | screenshots of line dots, joint handles and a nine-tap figure |
+| 5.5 | Try first mode and compare | verified | drew a line at 390 px and compared it |
 
 ## Stage 6: color helper
 | 6.1 | Naming, value scale, relative description, unit tests | not started | |

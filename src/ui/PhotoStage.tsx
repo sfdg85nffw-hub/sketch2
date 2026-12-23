@@ -40,6 +40,8 @@ interface Props {
   onHover?: ((p: StagePointer | null) => void) | undefined
   /** Two fingers on the picture. Return true to use the change instead of zooming. */
   onPinch?: ((c: { scale: number; turn: number; dx: number; dy: number }) => boolean) | undefined
+  /** Told where the picture sits each time it is drawn, so other layers can follow it. */
+  onView?: ((view: View) => void) | undefined
   label: string
   handle?: Ref<PhotoStageHandle>
   cursor?: string
@@ -102,6 +104,7 @@ export function PhotoStage(props: Props) {
     if (p.current.base) p.current.base(ctx, v)
     else ctx.drawImage(p.current.image, v.x, v.y, s.width * v.scale, s.height * v.scale)
     p.current.paint?.(ctx, v)
+    p.current.onView?.(v)
   }, [view])
 
   const redraw = useCallback(() => {

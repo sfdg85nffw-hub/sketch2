@@ -5,7 +5,7 @@
 import type { FaceLandmarker, NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision'
 import wasmLoaderPath from '@mediapipe/tasks-vision/wasm/vision_wasm_internal.js?url'
 import wasmBinaryPath from '@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm?url'
-import type { Vec3 } from '../math/vec'
+import type { Vec2, Vec3 } from '../math/vec'
 import { fitWithin, makeCanvas } from '../photos/image'
 
 const files = { wasmLoaderPath, wasmBinaryPath }
@@ -109,11 +109,14 @@ export const findFace = (img: HTMLImageElement, hint?: Crop | null) =>
     faces = null
     throw e
   })
-export const findPose = (img: HTMLImageElement) =>
-  quietly(() => lookForPose(img)).catch((e: unknown) => {
+/** Every figure in the photo, largest first. */
+export const findPoses = (img: HTMLImageElement) =>
+  quietly(() => lookForPoses(img)).catch((e: unknown) => {
     poses = null
     throw e
   })
+
+export const findPose = async (img: HTMLImageElement): Promise<FoundPose | null> => (await findPoses(img))[0] ?? null
 
 async function lookForFace(img: HTMLImageElement, hint?: Crop | null): Promise<FoundFace | null> {
   const lm = await faceModel()
@@ -158,33 +161,34 @@ export interface FoundPose {
   world: Vec3[]
   /** How much of each pixel belongs to the figure, 0 to 1. */
   mask: { data: Float32Array; width: number; height: number } | null
+  /** Pixel size of the photo the points belong to. */
+  size: Vec2
 }
 
-async function lookForPose(img: HTMLImageElement): Promise<FoundPose | null> {
+async function lookForPoses(img: HTMLImageElement): Promise<FoundPose[]> {
   const lm = await poseModel()
   await breathe()
   const W = img.naturalWidth
   const H = img.naturalHeight
   const canvas = cut(img, { x: 0, y: 0, w: W, h: H }, 1024)
   const result = lm.detect(canvas)
-  let best = -1
-  result.landmarks.forEach((f, i) => {
-    if (best < 0 || boxSize(f) > boxSize(result.landmarks[best] as NormalizedLandmark[])) best = i
+  const found = result.landmarks.flatMap((p, i): FoundPose[] => {
+    const w = result.worldLandmarks[i]
+    const mask = result.segmentationMasks?.[i]
+    if (!w) return []
+    return [
+      {
+        points: p.map((q): Vec3 => [q.x * W, q.y * H, -q.z * W]),
+        seen: p.map((q) => q.visibility ?? 0),
+        world: w.map((q): Vec3 => [q.x, -q.y, -q.z]),
+        mask: mask ? { data: mask.getAsFloat32Array().slice(), width: mask.width, height: mask.height } : null,
+        size: [W, H],
+      },
+    ]
   })
-  const p = result.landmarks[best]
-  const w = result.worldLandmarks[best]
-  const mask = result.segmentationMasks?.[best]
-  const found: FoundPose | null =
-    p && w
-      ? {
-          points: p.map((q): Vec3 => [q.x * W, q.y * H, -q.z * W]),
-          seen: p.map((q) => q.visibility ?? 0),
-          world: w.map((q): Vec3 => [q.x, -q.y, -q.z]),
-          mask: mask ? { data: mask.getAsFloat32Array().slice(), width: mask.width, height: mask.height } : null,
-        }
-      : null
   result.segmentationMasks?.forEach((m) => m.close())
-  return found
+  const area = (p: FoundPose) => boxSize(p.points.map(([x, y]) => ({ x, y }) as NormalizedLandmark))
+  return found.sort((a, b) => area(b) - area(a))
 }
 
 /** A square around the head of a detected figure, for a second look at the face. */

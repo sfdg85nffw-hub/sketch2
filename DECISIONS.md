@@ -29,3 +29,12 @@ Choices made and why, including things that failed. Newest at the bottom of each
 
 - MediaPipe 1.5.0 aborts in `getAsFloat32Array`/mask output when the input width is not a multiple of 4. `cut()` in `src/lib/detect/vision.ts` rounds it. Don't remove that.
 - Faces small in the frame are missed on the whole image, so the search goes on with a crop around the pose detector's head, then overlapping tiles.
+
+## Gesture
+
+- Pose model: the "full" MediaPipe model (9 MB). The "heavy" one (30 MB) gave practically the same lines on the test figures, so it isn't worth the download for an offline app.
+- Lines are built from joints plus anatomy, not joint to joint: thighs bow to the front and outside, calves to the back, the back bows by the measured outline of the waist when no arm hides it, and the line of action is the single cubic closest to the whole path.
+- The nine steps of the spec stay as nine steps; where a step has two lines, they are drawn one after the other and numbered.
+- Limbs that run outside the photo are left out instead of drawn over the edge. Joints the detector can't see give broken lines called "a guess".
+- Tapping asks for the nine points in the spec. Elbows and knees are guessed from limb length, and joint handles open straight away to fix them.
+- Drawings on a photo are stored in photo pixels, so they stay put when zooming.

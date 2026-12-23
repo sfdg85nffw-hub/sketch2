@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { updateSettings, useSettings } from '../lib/settings'
 import { Button, Segmented, Slider } from './controls'
 
-interface Mark {
+export interface Mark {
   ink: 'light' | 'dark'
   width: number
-  /** x, y in stage pixels from the center, and pressure 0 to 1. */
+  /** x, y and pressure 0 to 1. Pixels of the photo when the layer follows one, otherwise stage pixels from the center. */
   points: [number, number, number][]
 }
 
@@ -18,13 +18,33 @@ export interface Drawing {
   add: (m: Mark) => void
   undo: () => void
   clear: () => void
+  /** Hand this to PhotoStage's `onView` and the drawing stays on the photo when it is zoomed. */
+  follow: (view: Sheet) => void
+  sheet: RefObject<Sheet | null>
+  repaint: RefObject<(() => void) | null>
+}
+
+/** Where drawing coordinates sit on the stage. */
+interface Sheet {
+  x: number
+  y: number
+  scale: number
 }
 
 export function useDrawing(): Drawing {
   const [on, setOn] = useState(false)
   const [shown, setShown] = useState(true)
   const [marks, setMarks] = useState<Mark[]>([])
+  const sheet = useRef<Sheet | null>(null)
+  const repaint = useRef<(() => void) | null>(null)
   return {
+    sheet,
+    repaint,
+    follow: useCallback((v: Sheet) => {
+      const was = sheet.current
+      sheet.current = { x: v.x, y: v.y, scale: v.scale }
+      if (!was || was.x !== v.x || was.y !== v.y || was.scale !== v.scale) repaint.current?.()
+    }, []),
     on,
     setOn: useCallback((v: boolean) => {
       setOn(v)
@@ -39,18 +59,22 @@ export function useDrawing(): Drawing {
   }
 }
 
-function paint(ctx: CanvasRenderingContext2D, m: Mark, cx: number, cy: number) {
+function paint(ctx: CanvasRenderingContext2D, m: Mark, { x: cx, y: cy, scale }: Sheet) {
   const edge = m.ink === 'light' ? '#101010' : '#f4f4f4'
   const ink = m.ink === 'light' ? '#ffffff' : '#101010'
+  ctx.save()
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  for (const [color, extra] of [[edge, 1.8], [ink, 0]] as const) {
+  ctx.translate(cx, cy)
+  ctx.scale(scale, scale)
+  for (const [color, edgeWidth] of [[edge, 1.8], [ink, 0]] as const) {
+    const extra = edgeWidth / scale
     ctx.strokeStyle = color
     ctx.fillStyle = color
     const first = m.points[0]
     if (m.points.length === 1 && first) {
       ctx.beginPath()
-      ctx.arc(cx + first[0], cy + first[1], (m.width * first[2] + extra) / 2 + 0.5, 0, Math.PI * 2)
+      ctx.arc(first[0], first[1], (m.width * first[2] + extra) / 2, 0, Math.PI * 2)
       ctx.fill()
     }
     for (let i = 1; i < m.points.length; i++) {
@@ -59,12 +83,13 @@ function paint(ctx: CanvasRenderingContext2D, m: Mark, cx: number, cy: number) {
       const z = m.points[i - 2] ?? a
       ctx.lineWidth = m.width * (a[2] + b[2]) * 0.5 + extra
       ctx.beginPath()
-      ctx.moveTo(cx + (z[0] + a[0]) / 2, cy + (z[1] + a[1]) / 2)
-      ctx.quadraticCurveTo(cx + a[0], cy + a[1], cx + (a[0] + b[0]) / 2, cy + (a[1] + b[1]) / 2)
-      if (i === m.points.length - 1) ctx.lineTo(cx + b[0], cy + b[1])
+      ctx.moveTo((z[0] + a[0]) / 2, (z[1] + a[1]) / 2)
+      ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+      if (i === m.points.length - 1) ctx.lineTo(b[0], b[1])
       ctx.stroke()
     }
   }
+  ctx.restore()
 }
 
 /** The sheet of tracing paper over a stage. Strokes are kept from the center, so resizing doesn't shift them. */
@@ -73,7 +98,7 @@ export function DrawingLayer({ drawing }: { drawing: Drawing }) {
   const live = useRef<Mark | null>(null)
   const pointer = useRef<number | null>(null)
   const { drawing: look } = useSettings()
-  const { marks, on, shown } = drawing
+  const { marks, on, shown, sheet, repaint } = drawing
 
   const redraw = useCallback(() => {
     const c = canvas.current
@@ -88,24 +113,27 @@ export function DrawingLayer({ drawing }: { drawing: Drawing }) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    for (const m of marks) paint(ctx, m, w / 2, h / 2)
-    if (live.current) paint(ctx, live.current, w / 2, h / 2)
-  }, [marks])
+    const at = sheet.current ?? { x: w / 2, y: h / 2, scale: 1 }
+    for (const m of marks) paint(ctx, m, at)
+    if (live.current) paint(ctx, live.current, at)
+  }, [marks, sheet])
 
   useEffect(() => {
     redraw()
+    repaint.current = redraw
     const c = canvas.current
     if (!c) return
     const o = new ResizeObserver(redraw)
     o.observe(c)
     return () => o.disconnect()
-  }, [redraw])
+  }, [redraw, repaint])
 
   const point = (e: PointerEvent | React.PointerEvent): [number, number, number] => {
     const r = (canvas.current as HTMLCanvasElement).getBoundingClientRect()
     // Mice and most fingers report a constant 0.5; only pens vary it.
     const pressure = e.pointerType === 'pen' && e.pressure > 0 ? 0.35 + e.pressure * 1.3 : 1
-    return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, pressure]
+    const at = sheet.current ?? { x: r.width / 2, y: r.height / 2, scale: 1 }
+    return [(e.clientX - r.left - at.x) / at.scale, (e.clientY - r.top - at.y) / at.scale, pressure]
   }
   const end = (e: React.PointerEvent) => {
     if (pointer.current !== e.pointerId) return
@@ -126,7 +154,7 @@ export function DrawingLayer({ drawing }: { drawing: Drawing }) {
         if (pointer.current !== null) return
         e.currentTarget.setPointerCapture(e.pointerId)
         pointer.current = e.pointerId
-        live.current = { ink: look.ink, width: look.width, points: [point(e)] }
+        live.current = { ink: look.ink, width: look.width / (sheet.current?.scale ?? 1), points: [point(e)] }
         redraw()
       }}
       onPointerMove={(e) => {

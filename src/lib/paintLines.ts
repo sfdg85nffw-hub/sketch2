@@ -33,6 +33,8 @@ export interface LabelSpot {
   text: string
   x: number
   y: number
+  /** Sits on an upright line, so put the name beside it instead of above. */
+  beside?: boolean
 }
 
 /**
@@ -49,6 +51,7 @@ export function paintLabels(ctx: CanvasRenderingContext2D, labels: readonly Labe
     const w = ctx.measureText(l.text).width + 14
     const h = size + 10
     const tries: Vec2[] = [[0, -h * 0.9], [w * 0.6 + 8, 0], [-w * 0.6 - 8, 0], [0, h * 0.9]]
+    if (l.beside) tries.unshift([w * 0.5 + 16, 0], [-w * 0.5 - 16, 0])
     for (let ring = 1; ring <= 5; ring++)
       for (let a = 0; a < 12; a++) tries.push([Math.cos((a * Math.PI) / 6) * (w * 0.6 + ring * 18), Math.sin((a * Math.PI) / 6) * (h * 0.7 + ring * 18)])
     let best = { x: l.x, y: l.y }
