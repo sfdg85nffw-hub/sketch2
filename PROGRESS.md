@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** Stage 6.1: color naming and value scale in `src/lib/color/`, with unit tests. Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
+**Next step:** Stage 7: `src/lib/pen/` (zones, direction field, strokes, staged plan) then `src/features/pen/`. Starter photos (1.8) still wait for network access; develop against MediaPipe test photos, then call `update_environment` for the hosts.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -52,14 +52,14 @@ Statuses: not started, in progress, built, verified (say how).
 | 5.5 | Try first mode and compare | verified | drew a line at 390 px and compared it |
 
 ## Stage 6: color helper
-| 6.1 | Naming, value scale, relative description, unit tests | not started | |
+| 6.1 | Naming, value scale, relative description, unit tests | verified | unit tests, 18 named colors, checked against culori |
 |---|---|---|---|
-| 6.2 | Confusion warnings, unit tests | not started | |
-| 6.3 | Loupe, find a color, color map, value view | not started | |
-| 6.4 | Recipe search with spectral.js, unit tests | not started | |
-| 6.5 | Recipe text, box diagram, look-alike warnings, corrections | not started | |
-| 6.6 | My box editor | not started | |
-| 6.7 | Calibration flow | not started | |
+| 6.2 | Confusion warnings, unit tests | verified | unit tests |
+| 6.3 | Loupe, find a color, color map, value view | verified | screenshots of every mode at 1440 px and identify at 390 px |
+| 6.4 | Recipe search with spectral.js, unit tests | verified | unit tests; fast path equals spectral.js |
+| 6.5 | Recipe text, box diagram, look-alike warnings, corrections | verified | unit tests and screenshots |
+| 6.6 | My box editor | verified | screenshots at 390 and 1440 px |
+| 6.7 | Calibration flow | verified | unit test with a tilted photo in warm uneven light; went through the flow with a made-up swatch photo, not yet a real one |
 
 ## Stage 7: fude pen
 | 7.1 | Pen basics diagram and pen settings | not started | |

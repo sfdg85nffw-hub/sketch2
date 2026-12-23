@@ -38,3 +38,16 @@ Choices made and why, including things that failed. Newest at the bottom of each
 - Limbs that run outside the photo are left out instead of drawn over the edge. Joints the detector can't see give broken lines called "a guess".
 - Tapping asks for the nine points in the spec. Elbows and knees are guessed from limb length, and joint handles open straight away to fix them.
 - Drawings on a photo are stored in photo pixels, so they stay put when zooming.
+
+## Color
+
+- Value 1 to 10 is `1 + 9 × L*/100`, rounded. Names come from Oklch hue, chroma and lightness in `naming.ts`, tuned against about 70 known colors. Brown, tan, beige, olive and pink are carved out of orange, yellow and red by lightness and chroma.
+- culori applies Machado's color-blindness matrices to whatever numbers it gets, but they were derived for linear light, so `confusion.ts` hands it linear values.
+- "Could be mistaken for" tries colors of the same lightness round the wheel and keeps those that differ clearly for most people but hardly at all after simulation (full severity).
+- spectral.js weights a color by factor², so parts go in as √parts: two parts are then really twice the paint. Water is the paper color mixed in, six strengths from butter to weak tea.
+- All 23,964 mixes are computed once per box (about 50 ms) with spectral.js's own formula in a tight loop; a unit test checks it against `spectral.mix`.
+- CIEDE2000 is lenient on missing vividness, so a large chroma shortfall alone makes a match "out of reach".
+- Ranking adds 1.6 per extra pan and 3.5 for Chinese White, so water lightens before white.
+- Starting paint colors and tinting strengths are my own estimates and are labeled "estimate" everywhere until calibrated.
+- Calibration: the sheet mirrors the box, two squares per pan. White balance from a bare-paper marker, plus a plane fitted to paper seen between squares to level uneven light. The diluted square sets the paint's tinting strength.
+- Phone bottom bar: Practice, Loomis, Gesture, Color, More. Skull, Forms and Pen are under More.
