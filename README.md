@@ -41,7 +41,7 @@ Practice works from your own photos and the starter pack. For an endless supply:
 2. Ask for a key. It appears at once.
 3. Paste it into **Settings → Practice photos** and press **Save and check**.
 
-The key is stored only in your browser and sent only to Pexels. The free plan allows 200 requests an hour and 20,000 a month; the app asks for 80 photos at a time and keeps the lists for a day, so practice uses very few. Each photo shows the photographer's name and a link to Pexels.
+The key is stored only in your browser and sent only to Pexels. The free plan allows 200 requests an hour and 20,000 a month; the app asks for 40 photos at a time, so practice uses few of them. Each photo shows the photographer's name and a link to Pexels.
 
 ## On a tablet or phone
 
