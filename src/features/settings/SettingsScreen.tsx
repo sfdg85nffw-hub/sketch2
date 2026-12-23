@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { applyUpdate, useOffline } from '../../lib/offline'
 import { PexelsError, searchPexels } from '../../lib/photos/pexels'
 import { updateSettings, useSettings, type VisionType } from '../../lib/settings'
 import { Button, Segmented, Toggle } from '../../ui/controls'
@@ -52,6 +53,26 @@ function PexelsKey() {
   )
 }
 
+function OfflineStatus() {
+  const o = useOffline()
+  const text = {
+    off: 'Offline use starts with the built app. This is the development version.',
+    insecure: 'This address isn’t secure (https), so the browser can’t keep the app for offline use or hold the screen awake. The README shows a simple way to open it over https.',
+    unsupported: 'This browser can’t keep the app for offline use.',
+    saving: `Saving the app for offline use: ${o.done} of ${o.total} files.`,
+    ready: '✓ Everything is saved. The app works without a connection, except for new Pexels photos.',
+    partial: `${o.done} of ${o.total} files are saved. The rest will follow when the connection is better.`,
+  }[o.state]
+  return (
+    <section>
+      <h2>Offline</h2>
+      <p role="status">{text}</p>
+      {(o.state === 'ready' || o.state === 'partial' || o.state === 'saving') && <p className="soft">To install it, use your browser’s menu: “Install app” or “Add to Home Screen”.</p>}
+      {o.update && <div><Button kind="primary" onClick={applyUpdate}>Reload to update</Button></div>}
+    </section>
+  )
+}
+
 export default function SettingsScreen() {
   const s = useSettings()
   const source = (key: keyof typeof s.sources) => (on: boolean) => updateSettings({ sources: { ...s.sources, [key]: on } })
@@ -85,6 +106,7 @@ export default function SettingsScreen() {
           <PenSettings />
           <p><a href={href('pen', { view: 'basics' })}>How to measure my nib</a></p>
         </section>
+        <OfflineStatus />
         <Credits />
       </div>
     </div>

@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** Stage 8.1: hand-written service worker with a generated file list, `tools/shots.mjs`, then `e2e/`. After that 1.8: call `update_environment` for the photo hosts, fetch, look at and credit the starter photos.
+**Next step:** 1.8: call `update_environment` for the photo hosts, then fetch, look at and credit the starter photos. After that `tools/shots.mjs` and photo tests in `e2e/`.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -70,10 +70,10 @@ Statuses: not started, in progress, built, verified (say how).
 | 7.5 | Approaches, wash advice, time-boxed plans | verified | unit tests; wash, bleed, time plan and timed run looked at |
 
 ## Stage 8: offline, accessibility, README
-| 8.1 | PWA, precache, install | not started | |
+| 8.1 | PWA, precache, install | verified | e2e: saves everything, then every screen opens and the models load with the connection off |
 |---|---|---|---|
 | 8.2 | Accessibility pass, grayscale check | not started | |
-| 8.3 | README | not started | |
+| 8.3 | README | written | recheck facts in the final review |
 | 8.4 | Final review of SPEC.md top to bottom, gap list below | not started | |
 
 ## Gaps found in the final review

@@ -64,3 +64,9 @@ Choices made and why, including things that failed. Newest at the bottom of each
 - Washes are previewed in gray, since value is what they are for there. Color recipes are one tap away.
 - With ink that isn't waterproof the wash defaults to paint first; "let it bleed" shows roughly what will happen.
 - During a timed run the photo stays on the stage and the plan is one tap away, because I draw from the photo.
+
+## Offline
+
+- The service worker is a short hand-written file (`tools/sw.js`); a build step fills in the file list with content hashes, so an update fetches only what changed.
+- Small files are saved during install. Files over 1.5 MB (detection engine and models) follow afterward, so the app opens quickly on a slow line. Settings shows how far it is.
+- A new version waits until I press Reload, so it never swaps code in the middle of a session.

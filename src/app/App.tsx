@@ -1,6 +1,7 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../ui/icons'
 import { Sheet } from '../ui/controls'
+import { applyUpdate, useOffline } from '../lib/offline'
 import { ImmersiveContext } from './immersive'
 import { href, useRoute } from './router'
 import { SCREENS } from './screens'
@@ -29,6 +30,8 @@ export function App() {
   const route = useRoute()
   const [immersive, setImmersive] = useState(false)
   const [more, setMore] = useState(false)
+  const { update } = useOffline()
+  const [later, setLater] = useState(false)
   const screen = SCREENS.find((s) => s.path === route.path.split('/')[0]) ?? SCREENS[0]
   const hidden = SCREENS.filter((s) => !s.primary)
   const inMore = hidden.find((s) => s === screen)
@@ -62,6 +65,13 @@ export function App() {
           </Guard>
         </main>
       </div>
+      {update && !later && !immersive && (
+        <div className="toast" role="status">
+          <span>A new version is ready.</span>
+          <button type="button" className="btn primary" onClick={applyUpdate}>Reload</button>
+          <button type="button" className="btn" onClick={() => setLater(true)}>Later</button>
+        </div>
+      )}
       {more && (
         <Sheet title="More tools" onClose={() => setMore(false)}>
           <ul className="stack">
