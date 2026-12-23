@@ -6,6 +6,9 @@ Choices made and why, including things that failed. Newest at the bottom of each
 
 - The build container's network allows npm, GitHub raw files and `storage.googleapis.com`, but at the start of the project blocked Openverse, Wikimedia Commons and Pexels. So work that needs no photos (skull, forms, Loomis lesson, color math) was built before the starter pack, although the build order puts the starter pack in stage 1.
 
+- Starter photos, what was tried: **Openverse** gives an address without an account 10 searches a day, already used by others on this shared address, and an account needs contact details. **Wikimedia Commons** answers a few requests and then refuses with "does not comply with our robot policy" (https://w.wiki/4wJS), because the script does not say who runs it. That is a refusal, not a queue: do not retry it, slow it down or pose as a browser. `tools/starter-photos.mjs` now needs `STARTER_CONTACT` and stops if refused. Whose contact to give is the user's decision. The Commons image server also refuses originals; ask for listed thumbnail sizes (1280 or 1920).
+- The Metropolitan Museum's API works, but its photographs are mostly 19th-century prints and its image host is blocked, so it was not used.
+
 ## App structure
 
 - Hash routing (`#/loomis?photo=starter:portraits-01`), hand written. A static host needs no rewrite rules and a photo can be opened in any tool by link.

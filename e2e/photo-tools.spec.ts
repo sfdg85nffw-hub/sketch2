@@ -64,6 +64,7 @@ test('a practice session runs, pauses and ends in a contact sheet', async ({ pag
   await page.getByRole('button', { name: /^Start/ }).click()
   await expect(page.locator('.pose .frame img')).toBeVisible()
   await page.waitForTimeout(500)
+  await page.getByRole('button', { name: 'Flip' }).click()
   await page.keyboard.press('Space')
   await expect(page.getByRole('button', { name: /Resume|Go on|Continue/ }).first()).toBeVisible()
   await page.keyboard.press('Space')

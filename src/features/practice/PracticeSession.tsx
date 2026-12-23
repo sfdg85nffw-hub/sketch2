@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useImmersive } from '../../app/immersive'
+import { href } from '../../app/router'
 import { db, type SessionRecord } from '../../lib/db'
 import { loadImage } from '../../lib/photos/image'
 import { createPicker, rememberRemote } from '../../lib/photos/library'
@@ -36,7 +37,7 @@ function usePoses(subject: Parameters<typeof createPicker>[0]) {
           const photo = await p.next()
           setProblem(p.problem?.message ?? null)
           if (!photo) {
-            setProblem(p.problem?.message ?? 'There are no photos to show. Add some, or turn on the starter pack in Settings.')
+            setProblem(p.problem?.message ?? 'There are no photos to show. Add some on the Photos screen, or a free Pexels key in Settings.')
             return
           }
           try {
@@ -158,6 +159,8 @@ export function PracticeSession({ onDone }: { onDone: (record: SessionRecord | n
     <div
       ref={box}
       className={`pose${hidden ? ' quiet' : ''}`}
+      // A clicked button gives the focus back, so the space bar goes on pausing. Keyboard use keeps its focus.
+      onClick={(e) => e.detail > 0 && (e.target as Element).closest('button')?.blur()}
       onPointerMove={(e) => e.pointerType === 'mouse' && wakeControls()}
       onPointerDown={(e) => {
         const onControl = (e.target as Element).closest('button, a')
@@ -178,7 +181,15 @@ export function PracticeSession({ onDone }: { onDone: (record: SessionRecord | n
       )}
       {!photo && (
         <div className="stage-msg">
-          {problem ? <p className="note strong" style={{ color: '#fff' }}>{problem}</p> : <div className="spin" role="status" aria-label="Loading the photo" />}
+          {problem ? (
+            <div className="note strong stack" style={{ color: '#fff' }}>
+              <p>{problem}</p>
+              <div className="row">
+                <a className="btn primary" href={href('photos')}>Photos</a>
+                <a className="btn ghost" href={href('settings')}>Settings</a>
+              </div>
+            </div>
+          ) : <div className="spin" role="status" aria-label="Loading the photo" />}
         </div>
       )}
       {clock.phase === 'gap' && (

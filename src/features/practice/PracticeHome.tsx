@@ -3,6 +3,7 @@ import { href } from '../../app/router'
 import { unlockChime } from '../../lib/chime'
 import { lastSession, type SessionRecord } from '../../lib/db'
 import { useLocalPhotos } from '../../lib/photos/library'
+import type { Photo } from '../../lib/photos/types'
 import { updatePractice, useSettings, type Minutes, type PoseCount, type SubjectChoice } from '../../lib/settings'
 import { Button, Segmented, Toggle } from '../../ui/controls'
 
@@ -32,7 +33,7 @@ function totalTime(minutes: number, count: PoseCount): string {
 export function PracticeHome({ onStart }: { onStart: () => void }) {
   const settings = useSettings()
   const p = settings.practice
-  const { photos, error } = useLocalPhotos()
+  const { photos, ready, error } = useLocalPhotos()
   const [last, setLast] = useState<SessionRecord | null>(null)
   useEffect(() => void lastSession().then(setLast), [])
   // A fresh sample picture for each subject on every visit.
@@ -44,11 +45,11 @@ export function PracticeHome({ onStart }: { onStart: () => void }) {
     return { gesture: pick('gesture'), portraits: pick('portraits'), architecture: pick('architecture') }
   }, [photos])
   const s = settings.sources
-  const from = [
-    s.pexels && settings.pexelsKey && 'Pexels',
-    s.uploads && photos.some((x) => x.source === 'uploads') && 'your photos',
-    s.starter && 'the starter pack',
-  ].filter(Boolean)
+  const has = (source: Photo['source']) => photos.some((x) => x.source === source && (p.subject === 'mixed' || x.subject === p.subject))
+  const from = [s.pexels && settings.pexelsKey && 'Pexels', s.uploads && has('uploads') && 'your photos', s.starter && has('starter') && 'the starter pack'].filter((x) => typeof x === 'string' && x !== '')
+  // With every other source empty or off, the starter pack steps in.
+  if (from.length === 0 && has('starter')) from.push('the starter pack')
+  const empty = ready && from.length === 0
 
   return (
     <div className="page">
@@ -105,16 +106,31 @@ export function PracticeHome({ onStart }: { onStart: () => void }) {
           <Toggle label="5-second gap between poses" hint="Time to turn the page" checked={p.gap} onChange={(gap) => updatePractice({ gap })} />
         </section>
         {error && <p className="note strong">{error} Reload to try again.</p>}
-        <p className="soft">
-          Photos come from {from.length ? new Intl.ListFormat('en').format(from as string[]) : 'the starter pack'}. <a href={href('settings')}>Change sources</a>
-          {!settings.pexelsKey && ' or add a free Pexels key for endless variety.'}
-        </p>
-        <div className="startbar">
-          <Button kind="primary" big icon="play" type="submit">
-            Start
-          </Button>
-          <span className="soft">{totalTime(p.minutes, p.count)}</span>
-        </div>
+        {empty ? (
+          <section className="note strong stack">
+            <p>
+              <b>There are no {p.subject === 'mixed' ? '' : `${SUBJECT_NAMES[p.subject].toLowerCase()} `}photos to practice from yet.</b> Add some of your own, or a free Pexels key for endless variety.
+            </p>
+            <div className="row">
+              <a className="btn primary" href={href('photos')}>Add photos</a>
+              <a className="btn ghost" href={href('settings')}>Add a Pexels key</a>
+            </div>
+          </section>
+        ) : (
+          <>
+            <p className="soft">
+              {from.length > 0 && <>Photos come from {new Intl.ListFormat('en').format(from as string[])}. </>}
+              <a href={href('settings')}>Change sources</a>
+              {!settings.pexelsKey && ' or add a free Pexels key for endless variety.'}
+            </p>
+            <div className="startbar">
+              <Button kind="primary" big icon="play" type="submit">
+                Start
+              </Button>
+              <span className="soft">{totalTime(p.minutes, p.count)}</span>
+            </div>
+          </>
+        )}
       </form>
     </div>
   )

@@ -45,11 +45,13 @@ export function PhotoChooser({ subject, onPick, onClose }: { subject: Subject; o
           <Grid photos={mine} onPick={pick} />
         </section>
       )}
-      <section className="stack">
-        <h3>Starter pack</h3>
-        <Segmented legend="Subject" hideLegend value={show} options={SUBJECT_OPTIONS} onChange={setShow} />
-        <Grid photos={pack} onPick={pick} />
-      </section>
+      {photos.some((p) => p.source === 'starter') && (
+        <section className="stack">
+          <h3>Starter pack</h3>
+          <Segmented legend="Subject" hideLegend value={show} options={SUBJECT_OPTIONS} onChange={setShow} />
+          <Grid photos={pack} onPick={pick} />
+        </section>
+      )}
     </Sheet>
   )
 }

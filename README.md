@@ -31,11 +31,12 @@ Then open http://localhost:5173.
 | `npm run preview` | serves the build, with offline support, on http://localhost:4173 |
 | `npm run check` | type check, lint, unit tests and build |
 | `npm run e2e -- --trace off` | opens every screen at phone, tablet and laptop size. Once, before the first run: `npx playwright install chromium` |
+| `STARTER_CONTACT=… node tools/starter-photos.mjs` | fetches the starter pack from the list in `tools/starter-photos.json`. Wikimedia asks for a contact address |
 | `npm run shots -- all` | screenshots of every tool into `.shots/` |
 
 ## Getting a Pexels key
 
-Practice works from your own photos and the starter pack. For an endless supply:
+Practice works from your own photos (**Photos → Add photos**) and the starter pack, which is still empty: see `PROGRESS.md`. For an endless supply:
 
 1. Make a free account at [pexels.com](https://www.pexels.com/) and open [pexels.com/api](https://www.pexels.com/api/).
 2. Ask for a key. It appears at once.
@@ -73,7 +74,7 @@ Uploaded photos, history, fits and paint calibration live in the browser's own s
 
 ## Credits
 
-The starter photos are public domain or CC0. Photographers and sources are listed in the app under **Settings → Credits**, and in [`public/starter/credits.json`](public/starter/credits.json).
+Starter photos are only ever public domain or CC0. Photographers and sources are listed in the app under **Settings → Credits**, and in [`public/starter/credits.json`](public/starter/credits.json).
 
 - **Skull:** Écorché ([github.com/Charleeh/ecorche](https://github.com/Charleeh/ecorche)), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. The files in `public/models/skull*` are adapted from it and stay under CC BY-SA 4.0.
 - **Face and pose detection:** MediaPipe by Google, Apache 2.0. It runs on the device.

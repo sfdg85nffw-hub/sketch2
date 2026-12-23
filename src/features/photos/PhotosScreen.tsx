@@ -27,17 +27,19 @@ export default function PhotosScreen() {
           {ready && mine.length === 0 && <p>You haven’t added any photos yet.</p>}
           <Tiles photos={mine} onOpen={setOpen} />
         </section>
-        <section>
-          <h2>Starter pack</h2>
-          <p className="soft">Public domain and CC0 photos that come with the app, so it works with no key and no connection.</p>
-          {error && <p className="note strong">{error}</p>}
-          {SUBJECT_OPTIONS.map((s) => (
-            <div key={s.value} className="stack">
-              <h3>{s.label}</h3>
-              <Tiles photos={pack.filter((p) => p.subject === s.value)} onOpen={setOpen} />
-            </div>
-          ))}
-        </section>
+        {(pack.length > 0 || error) && (
+          <section>
+            <h2>Starter pack</h2>
+            <p className="soft">Public domain and CC0 photos that come with the app, so it works with no key and no connection.</p>
+            {error && <p className="note strong">{error}</p>}
+            {SUBJECT_OPTIONS.map((s) => [s, pack.filter((p) => p.subject === s.value)] as const).filter(([, list]) => list.length > 0).map(([s, list]) => (
+              <div key={s.value} className="stack">
+                <h3>{s.label}</h3>
+                <Tiles photos={list} onOpen={setOpen} />
+              </div>
+            ))}
+          </section>
+        )}
       </div>
       {shown && <PhotoSheet photo={shown} onClose={() => setOpen(null)} />}
     </div>
