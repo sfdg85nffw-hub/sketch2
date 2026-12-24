@@ -47,8 +47,10 @@ interface Saved {
   treatments: Treatment[] | null
   kind: Kind | null
   turns: Turn[]
+  /** Leave the sky white above buildings. */
+  sky: boolean
 }
-const FRESH: Saved = { count: 4, cuts: null, treatments: null, kind: null, turns: [] }
+const FRESH: Saved = { count: 4, cuts: null, treatments: null, kind: null, turns: [], sky: true }
 /** Finished layers are drawn at this many pixels per plan pixel, so they stay sharp when zoomed. */
 const DETAIL = 2
 
@@ -84,7 +86,7 @@ export function PenPhoto() {
   }, [id])
 
   const request = useMemo((): Request | null => (saved ? { ...saved, nib: { thin: pen.thin, thick: pen.thick }, time } : null), [saved, pen.thin, pen.thick, time])
-  const { result, head, busy, error } = usePlan(id, img, request)
+  const { result, head, busy, error } = usePlan(id, img, photo?.subject ?? null, request)
 
   const change = useCallback(
     (c: Partial<Saved>) => {
@@ -320,6 +322,7 @@ function ZonePanel({ result, saved, change }: { result: Result; saved: Saved; ch
         options={[3, 4, 5].map((v) => ({ value: v as ZoneCount, label: String(v) }))}
         onChange={(count) => change({ count, cuts: null, treatments: null })}
       />
+      {result.sky && <Toggle label="Leave the sky white" hint="It joins zone 1, whatever its color. The roofs then stand out by themselves" checked={saved.sky} onChange={(sky) => change({ sky, cuts: null })} />}
       <ol className="zonelist">
         {zones.zones.map((z, i) => (
           <li key={z.number}>

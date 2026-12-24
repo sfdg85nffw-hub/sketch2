@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { findHead, type HeadState } from '../loomis/find'
 import type { HeadFit } from '../loomis/fit'
 import { imagePixels } from '../photos/image'
+import type { Subject } from '../settings'
 import type { Request, Result } from './engine'
 import type { FromWorker, ToWorker } from './worker'
 
@@ -16,7 +17,7 @@ export interface PlanState {
 const SIZE = 900
 
 /** Keeps a worker per photo and asks it for a new plan whenever the request changes. `request` null waits. */
-export function usePlan(id: string | undefined, img: HTMLImageElement | null, request: Request | null): PlanState {
+export function usePlan(id: string | undefined, img: HTMLImageElement | null, subject: Subject | null, request: Request | null): PlanState {
   const worker = useRef<Worker | null>(null)
   const [head, setHead] = useState<HeadState | null>(null)
   const [ready, setReady] = useState(false)
@@ -48,7 +49,7 @@ export function usePlan(id: string | undefined, img: HTMLImageElement | null, re
       const k = px.width / img.naturalWidth
       const seen = h && h.source !== 'none' ? h.fit : null
       const fit: HeadFit | null = seen && { ...seen, center: [seen.center[0] * k, seen.center[1] * k], radius: seen.radius * k }
-      w.postMessage({ type: 'photo', px: { data: px.data, width: px.width, height: px.height }, fit, person: h?.person ?? false } satisfies ToWorker)
+      w.postMessage({ type: 'photo', px: { data: px.data, width: px.width, height: px.height }, fit, person: h?.person ?? false, subject } satisfies ToWorker)
       setHead(h)
       setReady(true)
     })()
@@ -57,7 +58,7 @@ export function usePlan(id: string | undefined, img: HTMLImageElement | null, re
       w.terminate()
       worker.current = null
     }
-  }, [id, img])
+  }, [id, img, subject])
 
   const key = useMemo(() => JSON.stringify(request), [request])
   useEffect(() => {

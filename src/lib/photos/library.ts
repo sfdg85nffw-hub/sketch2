@@ -187,13 +187,13 @@ export async function createPicker(subject: SubjectChoice): Promise<PhotoPicker>
   const matches = (p: Photo) => subject === 'mixed' || p.subject === subject
   const pack = await starterPhotos().catch(() => [])
   const mine = sources.uploads ? await uploadedPhotos().catch(() => []) : []
-  let local = [...mine, ...(sources.starter ? pack : [])].filter(matches)
-  // Never leave the user without photos: the starter pack steps in when nothing else is left.
-  if (local.length === 0) local = pack.filter(matches)
+  const local = [...mine, ...(sources.starter ? pack : [])].filter(matches)
   const orientation = matchScreen ? (innerWidth > innerHeight ? 'landscape' : 'portrait') : undefined
   return new PhotoPicker({
     subject,
     local,
+    // Never leave the user without photos: the pack steps in when nothing else is left, even if it is switched off.
+    reserve: pack.filter(matches),
     seen: await seenStore(),
     ...(usePexels
       ? { pexels: (phrase, page, s) => searchPexels({ key: pexelsKey, phrase, page, subject: s, orientation }) }

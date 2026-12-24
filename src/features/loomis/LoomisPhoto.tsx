@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { clearFit, saveFit } from '../../lib/db'
-import { buildConstruction, restingBody } from '../../lib/loomis/construction'
+import { buildConstruction, IDEAL_HEAD, restingBody } from '../../lib/loomis/construction'
 import { detectedHead, findHead, type HeadState } from '../../lib/loomis/find'
 import { startingFit, type HeadFit } from '../../lib/loomis/fit'
 import { headNotes } from '../../lib/loomis/notes'
@@ -17,6 +17,9 @@ import { PhotoCredit } from '../../ui/PhotoCredit'
 import { PhotoStage, type PhotoStageHandle, type StagePointer, type View } from '../../ui/PhotoStage'
 import { Workspace } from '../../ui/Workspace'
 import { STEP_TITLES, leanWord, wrap } from './LoomisLesson'
+
+/** Places to start a manual fit from. A profile is the one view the face detector can't read. */
+const STARTS: [string, number][] = [['Profile, facing left', -90], ['Three-quarter left', -40], ['Front', 0], ['Three-quarter right', 40], ['Profile, facing right', 90]]
 
 type Grip = 'move' | 'face' | 'size' | 'lean'
 
@@ -83,6 +86,7 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
   }
 
   const fit = state?.fit
+  const known = id ? detectedHead(id) : undefined
   const construction = useMemo(() => (fit ? buildConstruction(fit.shape) : null), [fit?.shape]) // eslint-disable-line react-hooks/exhaustive-deps
   const flat = useMemo(() => {
     if (!fit || !construction) return null
@@ -134,6 +138,12 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
     }
   }
 
+  /** Turns the skull behind the face: the face stays where it is on the photo, so the ball moves instead. */
+  const startFrom = (yaw: number) => {
+    if (!fit) return
+    const shift = (Math.sin(fit.pose.yaw * RAD) - Math.sin(yaw * RAD)) * fit.radius
+    change({ ...fit, center: [fit.center[0] + shift, fit.center[1]], pose: { yaw, pitch: 0, roll: 0 }, shape: known?.source === 'found' ? known.fit.shape : IDEAL_HEAD, body: null })
+  }
   const setPose = (change2: Partial<Pose>) => fit && change({ ...fit, pose: { ...fit.pose, ...change2 }, body: null })
   const lesson = STEPS[step]
   const looking = p.loading || (img !== null && state === null)
@@ -199,6 +209,14 @@ export function LoomisPhoto({ tabs }: { tabs: ReactNode }) {
                   <Toggle label="Adjust by hand" hint="Drag the handles on the photo, or use two fingers to move, size and lean it" checked={adjust} onChange={setAdjust} />
                   {adjust && (
                     <>
+                      <div className="stack">
+                        <h3>Start from</h3>
+                        <div className="row">
+                          {STARTS.map(([name, yaw]) => (
+                            <Button key={name} onClick={() => startFrom(yaw)}>{name}</Button>
+                          ))}
+                        </div>
+                      </div>
                       <Slider label="Turn" min={-100} max={100} value={Math.round(wrap(fit.pose.yaw))} show={(v) => (Math.abs(v) < 3 ? 'Facing you' : `${Math.abs(v)}° to your ${v < 0 ? 'left' : 'right'}`)} onChange={(yaw) => setPose({ yaw })} />
                       <Slider label="Tilt" min={-70} max={70} value={Math.round(fit.pose.pitch)} show={(v) => (Math.abs(v) < 3 ? 'Level' : `${Math.abs(v)}° ${v < 0 ? 'down' : 'up'}`)} onChange={(pitch) => setPose({ pitch })} />
                       <Slider label="Lean" min={-90} max={90} value={Math.round(fit.pose.roll)} show={leanWord} onChange={(roll) => setPose({ roll })} />
@@ -234,7 +252,7 @@ function Status({ state, failed, adjusting, onAdjust }: { state: HeadState; fail
   return (
     <div className="note strong stack">
       {state.source === 'unsure' ? (
-        <p><b>? This fit is a guess.</b> I’m not sure of it because {state.doubts.join(', and ')}. Its lines are broken to show that.</p>
+        <p><b>? This fit is a guess.</b> I’m not sure of it because {state.doubts.join(', and ')}. Its lines are broken to show that. If this is a side view, press “Adjust it” and start from a profile.</p>
       ) : (
         <p><b>No face found{failed ? ': the detector could not start' : ''}.</b> Drag the ball over the skull, point “Face” where the brow meets the center of the face, then set the size and lean.</p>
       )}

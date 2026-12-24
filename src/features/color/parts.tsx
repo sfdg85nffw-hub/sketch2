@@ -32,7 +32,8 @@ export function Swatch({ color, note, big }: { color: NamedColor; note?: string;
   )
 }
 
-const short = (name: string) => name.replace(/ Hue$/, '')
+/** Without "Hue", and with a place to break the one long name on a narrow pan. */
+const short = (name: string) => name.replace(/ Hue$/, '').replace('Ultramarine', 'Ultra\u00admarine')
 
 /** The paint box from above, pans numbered. `parts` marks the ones a recipe uses. */
 export function BoxDiagram(props: {

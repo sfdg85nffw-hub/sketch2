@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** 1.8, the starter pack. The user agreed to give Wikimedia their address, but this environment only lets the user send it, so they run `STARTER_CONTACT=… node tools/starter-photos.mjs --look` themselves (or set `STARTER_CONTACT` in the environment). That fills `.starter/` (`index.json` and one JPEG each; git-ignored, so use it in the same session). Then: look at every photo, write `tools/starter-photos.json` with 12 per subject, run `node tools/starter-photos.mjs`, commit. Then `npm run e2e -- --trace off photo-tools` and `npm run shots -- all`, and look at Loomis on 3 portraits, gesture on 3 figures, a recipe and a hatching plan of a real building.
+**Next step:** nothing open. Only what needs the user's own things is left: see Gaps.
 
 Statuses: not started, in progress, built, verified (say how).
 
@@ -14,7 +14,7 @@ Statuses: not started, in progress, built, verified (say how).
 | 1.5 | Uploads with EXIF rotation baked in | verified | e2e with a sideways phone photo |
 | 1.6 | Pexels source, 25 phrases per subject | verified, mocked only | e2e with mocked answers, untainted canvas included. No key was available, so never tried live |
 | 1.7 | No-repeat picker with unit tests | verified | unit tests |
-| 1.8 | Starter pack: 12 photos per subject, CC0 or PD, every one looked at | blocked | Wikimedia refuses scripts without contact details; Openverse’s daily quota for this shared address is used up. See Gaps |
+| 1.8 | Starter pack: 12 photos per subject, CC0 or PD, every one looked at | verified | looked at every photo, on its own and in the app; e2e |
 
 ## Stage 2: timed practice
 | 2.1 | Setup screen: subject, minutes, count; start in two taps | verified | screenshots at all widths, with and without photos |
@@ -39,12 +39,12 @@ Statuses: not started, in progress, built, verified (say how).
 | 4.1 | Construction geometry with unit tests at several angles | verified | unit tests at five angles; looked at renders |
 |---|---|---|---|
 | 4.2 | Lesson: 10 steps, presets, rotation | verified | screenshots at 1440 and 390 px |
-| 4.3 | Face detection, fit to landmarks | verified | screenshots on MediaPipe test portraits; starter portraits still to do |
+| 4.3 | Face detection, fit to landmarks | verified | looked at all 12 starter portraits: 11 fit, the true profile is shown as a guess |
 | 4.4 | Ten steps on the photo with head-specific notes, checked for geometry | verified | unit tests on notes; screenshots of steps 7 to 10 |
 | 4.5 | Manual fit: drag, rotate, scale; path when no face is found | verified | screenshots of a profile with no face found and a sideways head |
 
 ## Stage 5: gesture
-| 5.1 | Pose detection, confidence shown | verified | screenshots on two test figures; starter figures still to do |
+| 5.1 | Pose detection, confidence shown | verified | looked at all 12 starter figures; the least certain is shown as a guess |
 |---|---|---|---|
 | 5.2 | Stroke building: flowing curves, thick to thin | verified | unit tests; screenshots of all nine steps |
 | 5.3 | Next/Back reveal, animated, one sentence each | verified | screenshots; sentences read against the pose |
@@ -66,20 +66,18 @@ Statuses: not started, in progress, built, verified (say how).
 |---|---|---|---|
 | 7.2 | Value zones and treatments | verified | unit tests; screenshots of portrait, figures and a drawn building at all widths |
 | 7.3 | Direction field, arrows, redirect by dragging | verified | unit tests (walls run to their vanishing points, strokes lean with the head); drag tried in the browser |
-| 7.4 | Staged line preview | verified | looked at all five stages on 2 portraits, 2 figures, 1 drawn building. Real buildings wait for the starter photos |
+| 7.4 | Staged line preview | verified | looked at all five stages on 2 portraits, 2 figures, and the finished drawing of 7 real buildings |
 | 7.5 | Approaches, wash advice, time-boxed plans | verified | unit tests; wash, bleed, time plan and timed run looked at |
 
 ## Stage 8: offline, accessibility, README
 | 8.1 | PWA, precache, install | verified | e2e: saves everything, then every screen opens and the models load with the connection off |
 |---|---|---|---|
 | 8.2 | Accessibility pass, grayscale check | verified | axe: no violations on 13 views at 390 and 1440 px (checked that it catches planted faults); looked at 18 views in grayscale at all three widths |
-| 8.3 | README | written | recheck facts in the final review |
-| 8.4 | Final review of SPEC.md top to bottom, gap list below | in progress | everything except what needs the starter photos |
+| 8.3 | README | verified | facts rechecked against the app and the build |
+| 8.4 | Final review of SPEC.md top to bottom, gap list below | verified | every feature used; gaps fixed or explained below |
 
 ## Gaps found in the final review
-Open:
-- **Starter pack is empty** (1.8), so the app needs the user's own photos or a Pexels key, and these checks wait for it: Loomis on 3 starter portraits, gesture on 3 starter figures, a hatching plan of a real building. The photo tests in `e2e/photo-tools.spec.ts` pass with development photos standing in, but fail in the repo until the pack exists.
-  - 118 candidates are listed in `tools/starter-candidates.json`, none looked at yet, except "Gunnery Sgt. Carlos P. Underwood performs a kata": cut off at the waist, so not for gesture.
+Open, each needing something only the user has:
 - Never tried for lack of the thing itself: Pexels with a real key, a real tablet over https, calibration from a real swatch photo.
 
 Fixed:
@@ -87,3 +85,4 @@ Fixed:
 - The sampled spot was not shown in Find, Map and Values, although its reading was.
 - With no photos, practice claimed a starter pack and Start led nowhere; Photos showed empty headings.
 - After clicking Flip, Gray or Grid, the space bar pressed that button again and did not pause.
+- Found with real starter photos: with the starter pack switched off, its photos still came up among Pexels ones; a street corner was not planned as a building; blue skies were cross-hatched; a profile started its manual fit from a wrong frontal head.

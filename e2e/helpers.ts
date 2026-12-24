@@ -39,7 +39,7 @@ export async function layoutProblems(page: Page): Promise<string[]> {
     for (const e of document.querySelectorAll<HTMLElement>('button, a.btn, select, summary, .nav a')) {
       const r = e.getBoundingClientRect()
       if (r.width && r.height && (r.height < 30 || r.width < 30)) out.push(`small target: ${e.textContent?.trim() || e.getAttribute('aria-label')} ${Math.round(r.width)}×${Math.round(r.height)}`)
-      if (r.width && !(e.textContent?.trim() || e.getAttribute('aria-label'))) out.push(`no name: ${e.outerHTML.slice(0, 80)}`)
+      if (r.width && !(e.textContent?.trim() || e.getAttribute('aria-label') || e.querySelector('img[alt]:not([alt=""])'))) out.push(`no name: ${e.outerHTML.slice(0, 80)}`)
     }
     return out
   })

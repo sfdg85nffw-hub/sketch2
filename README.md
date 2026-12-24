@@ -31,12 +31,12 @@ Then open http://localhost:5173.
 | `npm run preview` | serves the build, with offline support, on http://localhost:4173 |
 | `npm run check` | type check, lint, unit tests and build |
 | `npm run e2e -- --trace off` | opens every screen at phone, tablet and laptop size. Once, before the first run: `npx playwright install chromium` |
-| `node tools/starter-photos.mjs` | builds the starter pack. The steps are at the top of the file; the first asks for a contact address, because Wikimedia requires one |
+| `node tools/starter-photos.mjs` | rebuilds the starter pack from the list in `tools/starter-photos.json`. Not needed for normal use: the photos are included |
 | `npm run shots -- all` | screenshots of every tool into `.shots/` |
 
 ## Getting a Pexels key
 
-Practice works from your own photos (**Photos → Add photos**) and the starter pack, which is still empty: see `PROGRESS.md`. For an endless supply:
+Practice works at once with the starter pack (36 photos, 12 per subject) and with your own photos (**Photos → Add photos**). For an endless supply:
 
 1. Make a free account at [pexels.com](https://www.pexels.com/) and open [pexels.com/api](https://www.pexels.com/api/).
 2. Ask for a key. It appears at once.
@@ -56,7 +56,7 @@ Browsers only allow offline use, installing and keeping the screen awake over **
    Then, on GitHub, choose **Settings → Pages → Deploy from a branch → gh-pages**.
 3. Open the `https://<name>.github.io/<repository>/` address on the tablet.
 4. Use the browser's menu: **Add to Home Screen** or **Install app**.
-5. Wait until **Settings → Offline** says everything is saved (about 30 MB, mostly face and body detection).
+5. Wait until **Settings → Offline** says everything is saved (about 36 MB, mostly face and body detection).
 
 GitHub Pages needs a public repository on the free plan. Any other static host with https (Netlify, Cloudflare Pages) works the same way: upload `dist/`. The build uses relative addresses, so it runs from any folder.
 
@@ -74,7 +74,7 @@ Uploaded photos, history, fits and paint calibration live in the browser's own s
 
 ## Credits
 
-Starter photos are only ever public domain or CC0. Photographers and sources are listed in the app under **Settings → Credits**, and in [`public/starter/credits.json`](public/starter/credits.json).
+Starter photos are only ever public domain or CC0. They come from the Smithsonian's National Portrait Gallery (Open Access, CC0) and the Carol M. Highsmith Archive at the Library of Congress. Photographers and sources are listed in the app under **Settings → Credits**, and in [`public/starter/credits.json`](public/starter/credits.json).
 
 - **Skull:** Écorché ([github.com/Charleeh/ecorche](https://github.com/Charleeh/ecorche)), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. The files in `public/models/skull*` are adapted from it and stay under CC BY-SA 4.0.
 - **Face and pose detection:** MediaPipe by Google, Apache 2.0. It runs on the device.

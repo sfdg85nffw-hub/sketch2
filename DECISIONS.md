@@ -6,8 +6,9 @@ Choices made and why, including things that failed. Newest at the bottom of each
 
 - The build container's network allows npm, GitHub raw files and `storage.googleapis.com`, but at the start of the project blocked Openverse, Wikimedia Commons and Pexels. So work that needs no photos (skull, forms, Loomis lesson, color math) was built before the starter pack, although the build order puts the starter pack in stage 1.
 
-- Starter photos, what was tried: **Openverse** gives an address without an account 10 searches a day, already used by others on this shared address, and an account needs contact details. **Wikimedia Commons** answers a few requests and then refuses with "does not comply with our robot policy" (https://w.wiki/4wJS), because the script does not say who runs it. That is a refusal, not a queue: do not retry it, slow it down or pose as a browser. `tools/starter-photos.mjs` now needs `STARTER_CONTACT` and stops if refused. Whose contact to give is the user's decision. The Commons image server also refuses originals; ask for listed thumbnail sizes (1280 or 1920).
-- The Metropolitan Museum's API works, but its photographs are mostly 19th-century prints and its image host is blocked, so it was not used.
+- Starter photos come from **Smithsonian Open Access** (National Portrait Gallery, CC0, on Amazon's public data service) and the **Library of Congress** (Carol M. Highsmith Archive, "No known restrictions on publication"). Neither needs a key or contact details. The Library's search answers about 7 to 12 quick requests, then refuses for a while: go slowly, about 15 seconds apart, and never try to get round its check. Its image host has its own, larger limit.
+- Tried and dropped: **Openverse** gives this shared address 10 searches a day without an account. **Wikimedia Commons** refuses scripts that don't say who runs them (https://w.wiki/4wJS). **The Met** has mostly 19th-century prints. **NASA** works, but shows only astronauts.
+- Portraits are historical and seven of the twelve are black and white: modern faces under CC0 are rare. For modern faces, use Pexels or your own photos. Five Library photos are only available at 1,024 px.
 
 ## App structure
 
@@ -26,6 +27,7 @@ Choices made and why, including things that failed. Newest at the bottom of each
 - MediaPipe's canonical face, scaled so brow to chin is 4/3 of the ball's radius, matches Loomis almost exactly (side plane 0.745, nose base -0.63 against an ideal -0.667). So the lesson uses it with the thirds made exact, and the photo fit uses the person's own landmarks in the same units.
 - The pose on photos comes from a least-squares fit of steady landmarks (bridge, brow, eye corners, temples), not from MediaPipe's matrix: the matrix assumes a camera and drifts off-center. The matrix is kept as a second opinion; if the two differ by more than 24° the fit is shown as unsure.
 - Ball size is 60% from head width, 40% from brow-to-chin, because an open mouth lengthens the face.
+- A true profile can't be read by the face detector, and the body detector doesn't find close-ups. The app shows its attempt as a guess, and the manual fit starts from a profile, three-quarter or front view in one tap, keeping the face where it is.
 - Notes are computed from the projected construction, never written per angle, so they can't contradict the drawing.
 
 ## Detection
@@ -62,6 +64,8 @@ Choices made and why, including things that failed. Newest at the bottom of each
 - Head photos: strokes lie on the planes of the fitted Loomis head and wrap round its upright axis, tipped 32 degrees so they don't read as wrinkles. The head gets its own share of the lines, and its features come last, as accents.
 - Buildings: straight edges are found first, then up to two vanishing points. Strokes run to the nearest wall's point; sloped edges (roofs, gables) steer what is right beside them. Level lines are ignored while looking for receding walls and count as a head-on wall afterward.
 - Anything else: strokes follow the edges around them, and slant the easy way where nothing gives a direction.
+- A photo's own subject decides whether it is a building. The body detector sometimes sees a figure in a façade, and used to overrule the straight edges.
+- On buildings the sky joins the white zone and has no say in the value limits, because a pen sketch leaves it as paper however dark its blue is. The skyline is then always drawn. A switch turns this off. A gray, cloudy sky isn't recognized and is treated like any other area.
 - The darkest zone becomes dense cross-hatching instead of black when it covers over 45% of the page or isn't really dark.
 - A drag turns the connected area under it. A switch turns every area with that number.
 - Washes are previewed in gray, since value is what they are for there. Color recipes are one tap away.

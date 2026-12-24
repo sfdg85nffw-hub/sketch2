@@ -2,6 +2,8 @@
 import { blur, type Pixels } from '../color/regions'
 import type { HeadFit } from '../loomis/fit'
 import { flowField, headField, redirect, wallField, type Field } from './field'
+import type { Subject } from '../settings'
+import { findSky } from './sky'
 import { apply, poseMatrix } from '../math/vec'
 import { drawLines, type Focus, type Linework, type Nib } from './linework'
 import { effortFor, type Kind, type TimeBox } from './plan'
@@ -25,6 +27,8 @@ export interface Request {
   turns: Turn[]
   nib: Nib
   time: TimeBox
+  /** Leave the sky as bare paper, on buildings. */
+  sky: boolean
 }
 
 export interface Result {
@@ -34,6 +38,8 @@ export interface Result {
   /** How sure the guess at the kind is, and what it rests on. */
   sure: boolean
   walls: number
+  /** Whether a sky was found above a building. */
+  sky: boolean
   field: Field
   lines: Linework
 }
@@ -44,9 +50,12 @@ export class Engine {
   private readonly perspective: Perspective
   private readonly flow: Field
   private readonly fit: HeadFit | null
+  private readonly px: Pixels
+  private sky: Uint8Array | null | undefined
 
   /** `fit` is in the pixels of `px`. */
-  constructor(px: Pixels, fit: HeadFit | null, private readonly person: boolean) {
+  constructor(px: Pixels, fit: HeadFit | null, private readonly person: boolean, private readonly subject: Subject | null = null) {
+    this.px = px
     this.tones = tonesOf(px)
     const { width: w, height: h, L } = this.tones
     this.segments = findSegments(blur(L, w, h, 1), w, h)
@@ -56,6 +65,8 @@ export class Engine {
   }
 
   private guess(): { kind: Kind; sure: boolean } {
+    // What the photo was filed under beats a face or figure the detectors think they see in a wall.
+    if (this.subject === 'architecture') return this.perspective.built > 0.3 ? { kind: 'building', sure: this.perspective.built > 0.5 } : { kind: 'other', sure: false }
     if (this.fit && this.fit.radius > Math.max(this.tones.width, this.tones.height) * 0.05) return { kind: 'face', sure: true }
     if (this.person) return { kind: 'other', sure: true }
     const b = this.perspective.built
@@ -64,10 +75,13 @@ export class Engine {
 
   plan(q: Request): Result {
     const { width: w, height: h } = this.tones
-    const zones = splitZones(this.tones, q.count, q.cuts)
-    const treatments = q.treatments?.length === q.count ? q.treatments : suggestTreatments(zones)
     const guess = this.guess()
     const kind = q.kind === 'face' && !this.fit ? 'other' : (q.kind ?? guess.kind)
+    if (kind === 'building' && this.sky === undefined) this.sky = findSky(this.px)
+    const sky = (kind === 'building' && this.sky) || null
+    const paper = q.sky ? sky : null
+    const zones = splitZones(this.tones, q.count, q.cuts, paper)
+    const treatments = q.treatments?.length === q.count ? q.treatments : suggestTreatments(zones)
     let field = kind === 'face' && this.fit ? headField(this.fit, this.flow) : kind === 'building' ? wallField(this.segments, this.perspective, w, h) : this.flow
     for (const t of q.turns) {
       const [x, y] = [Math.min(w - 1, Math.floor(t.x * w)), Math.min(h - 1, Math.floor(t.y * h))]
@@ -79,8 +93,8 @@ export class Engine {
       }, t.angle)
     }
     const f = kind === 'face' ? this.fit : null
-    const lines = drawLines({ tones: this.tones, zones, treatments, field, nib: q.nib, effort: effortFor(q.time), focus: f && headFocus(f), straight: kind === 'building' ? this.segments : null })
-    return { zones, treatments, kind, sure: q.kind !== null || guess.sure, walls: this.perspective.points.length, field, lines }
+    const lines = drawLines({ tones: this.tones, zones, treatments, field, nib: q.nib, effort: effortFor(q.time), focus: f && headFocus(f), straight: kind === 'building' ? this.segments : null, sky: paper })
+    return { zones, treatments, kind, sure: q.kind !== null || guess.sure, walls: this.perspective.points.length, sky: sky !== null, field, lines }
   }
 }
 

@@ -149,7 +149,7 @@ select.input { appearance: auto; }
 .stage-tools .btn { background: rgb(28 28 28 / 0.86); }
 .stage-tools .btn[aria-pressed='true'] { background: var(--on); }
 .fill { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage-msg { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 24px; color: #111; }
+.stage-msg { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 24px; color: #000; }
 .stage-msg .btn { color: var(--text); }
 .stage-msg .btn.primary { color: var(--on-text); }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: rgb(22 22 22 / 0.88); color: #fff; font-weight: 600; font-size: 0.88rem; }
@@ -232,7 +232,7 @@ dialog.sheet .body { overflow-y: auto; padding: 18px 20px 28px; display: grid; g
 .pose .top .badge.time { white-space: nowrap; font-size: 1rem; }
 .pose .top { position: absolute; z-index: 7; left: 0; right: 0; top: 0; padding: 10px; display: flex; justify-content: space-between; align-items: start; gap: 8px; transition: opacity 0.25s; }
 .pose.quiet .hud, .pose.quiet .top { opacity: 0; pointer-events: none; }
-.pose .gapcard { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: var(--stage); color: #111; z-index: 5; }
+.pose .gapcard { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: var(--stage); color: #000; z-index: 5; }
 .pose .gapcard .n { font-size: 5rem; font-weight: 700; line-height: 1; }
 .pose .credit { bottom: 14px; transition: opacity 0.25s; }
 .pose.quiet .credit { opacity: 0.75; }
@@ -301,7 +301,8 @@ button.pan { cursor: pointer; }
 @media (max-width: 599px) { .pan { padding: 3px 1px; } .pan .name { font-size: 0.6rem; letter-spacing: -0.02em; } }
 .pan .parts { font-size: 0.74rem; font-weight: 700; background: #fff; color: #101010; border-radius: 4px; }
 .pan.used, .pan.picked { border: 3px solid #fff; background: #4a4a4a; }
-.pan.idle { opacity: 0.45; }
+.pan.idle { background: #242424; border-color: #444; color: #b4b4b4; }
+.pan.idle .paint { opacity: 0.45; }
 .how { list-style: decimal; margin: 0; padding-left: 1.5em; display: grid; gap: 8px; }
 .plan { margin: 0; display: grid; gap: 6px; max-width: 560px; padding: 14px; background: #f4f4f4; color: #101010; border-radius: 8px; }
 .plan .soft { color: #333; }

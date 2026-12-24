@@ -88,6 +88,21 @@ describe('PhotoPicker', () => {
     expect(picker.problem?.kind).toBe('key')
   })
 
+  it('uses the reserve only when the chosen sources have nothing', async () => {
+    let up = true
+    const pexels = (_: string, page: number): Promise<PexelsPage> =>
+      up ? Promise.resolve({ photos: [photo(`p${page}`, 'gesture', 'pexels')], totalPages: 8 }) : Promise.reject(new PexelsError('offline'))
+    const options = { subject: 'gesture' as const, local: [], reserve: pack(4, 'gesture'), pexels, phrases: { gesture: ['one'], portraits: [], architecture: [] }, random: rng(2) }
+    const picker = new PhotoPicker({ ...options, seen: new MemorySeen() })
+    for (let i = 0; i < 20; i++) expect((await picker.next())?.source).toBe('pexels')
+    up = false
+    const cut = new PhotoPicker({ ...options, seen: new MemorySeen() })
+    const ids = [await cut.next(), await cut.next(), await cut.next(), await cut.next()].map((p) => p?.id)
+    expect(ids.every((i) => i?.startsWith('starter:'))).toBe(true)
+    expect(new Set(ids).size).toBe(4)
+    expect(cut.problem?.kind).toBe('offline')
+  })
+
   it('stops searching at the hourly budget and uses pages it already has', async () => {
     let calls = 0
     const picker = new PhotoPicker({

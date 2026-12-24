@@ -30,6 +30,8 @@ export interface PickerOptions {
   subject: SubjectChoice
   /** Photos already on the device: uploads and the starter pack. */
   local: Photo[]
+  /** Only used when the chosen sources have nothing to give, for example when Pexels can't be reached. */
+  reserve?: Photo[]
   /** Leave out to not use Pexels. */
   pexels?: (phrase: string, page: number, subject: Subject) => Promise<PexelsPage>
   seen: SeenStore
@@ -63,6 +65,7 @@ export class PhotoPicker {
   /** The most recent Pexels problem, for the screen to report. */
   problem: PexelsError | null = null
   private pexelsOff = false
+  private reserve: PhotoPicker | null = null
 
   constructor(options: PickerOptions) {
     this.o = options
@@ -80,8 +83,11 @@ export class PhotoPicker {
     if (photo) {
       this.last = photo.id
       this.o.seen.add(photo.id)
+      return photo
     }
-    return photo
+    if (!this.o.reserve?.length) return null
+    this.reserve ??= new PhotoPicker({ subject: this.o.subject, local: this.o.reserve, seen: this.o.seen, random: this.random })
+    return this.reserve.next()
   }
 
   private async unseen(wanted: Subject[]): Promise<Photo | null> {

@@ -48,13 +48,15 @@ export interface LineworkInput {
   focus?: Focus | null
   /** Straight edges of a building: roofline, corners and ground come before anything smaller. */
   straight?: readonly Segment[] | null
+  /** 1 where the paper stays bare: no clouds, no wires. */
+  sky?: Uint8Array | null
 }
 
 /** Long side of the drawing on an A5 page. */
 const PAGE = 200
 export const pixelsPerMm = (w: number, h: number) => Math.max(w, h) / PAGE
 
-export function drawLines({ tones, zones, treatments, field, nib, effort, focus, straight }: LineworkInput): Linework {
+export function drawLines({ tones, zones, treatments, field, nib, effort, focus, straight, sky }: LineworkInput): Linework {
   const { width: w, height: h, L } = tones
   const mm = pixelsPerMm(w, h)
   const [thin, thick] = [nib.thin * mm, nib.thick * mm]
@@ -79,7 +81,12 @@ export function drawLines({ tones, zones, treatments, field, nib, effort, focus,
   const r = Math.max(2, Math.round(long / 330))
   /** Share of a line that lies within k head radii of the middle of the head. */
   const within = (c: Chain, k: number) => (focus ? c.points.filter((p) => Math.hypot(p[0] - focus.x, p[1] - focus.y) < focus.r * k).length / c.points.length : 0)
-  const coarse = findChains(L, w, h, r, 0.34, long * 0.05)
+  const bare = (points: readonly Vec2[]) => {
+    if (!sky) return false
+    const over = points.filter((p) => sky[clamp(Math.floor(p[1]), 0, h - 1) * w + clamp(Math.floor(p[0]), 0, w - 1)]).length
+    return over > points.length * 0.75
+  }
+  const coarse = findChains(L, w, h, r, 0.34, long * 0.05).filter((c) => !bare(c.points))
   let shapes = budget(coarse, (w + h) * 4.6 * effort)
   let features: Chain[] = []
   if (focus) {
@@ -95,13 +102,21 @@ export function drawLines({ tones, zones, treatments, field, nib, effort, focus,
   }
   const taken = new Near(w, h, Math.max(4, mm * 1.5))
   if (straight?.length) {
-    const beams = budget(straight.filter((s) => s.length > long * 0.09).map(beam), (w + h) * 2.6 * Math.max(0.5, effort))
+    const beams = budget(straight.filter((s) => s.length > long * 0.09).map(beam).filter((c) => !bare(c.points)), (w + h) * 2.6 * Math.max(0.5, effort))
     beams.forEach((c) => c.points.forEach((p) => taken.add(p)))
     // Then whatever the straight edges don't already say.
     const more = coarse.filter((c) => c.points.filter((p) => taken.has(p)).length < c.points.length * 0.4)
     shapes = [...beams, ...budget(more, (w + h) * 2.4 * effort)]
   }
   for (const c of [...shapes, ...features]) c.points.forEach((p) => taken.add(p))
+  if (sky) {
+    // The skyline, wherever a pale roof against bare paper would otherwise have no edge at all.
+    const inner = (p: Vec2) => p[0] > 4 && p[1] > 4 && p[0] < w - 5 && p[1] < h - 5
+    for (const points of outlines(sky, w, h, long * 0.06).flatMap((l) => open(l, (p) => inner(p) && !taken.has(p), long * 0.022))) {
+      shapes.push({ points, force: points.map(() => 0.35), length: points.length, score: 0 })
+      points.forEach((p) => taken.add(p))
+    }
+  }
 
   // Shadow shapes: where the light half of the zones meets the dark half, drawn only where no contour runs already.
   const from = Math.max(1, treatments.findIndex((t) => t === 'cross' || t === 'dense' || t === 'black'))
@@ -141,6 +156,7 @@ export function drawLines({ tones, zones, treatments, field, nib, effort, focus,
   // Accents: short, sharp, dark details that the big shapes missed.
   const cutoff = 1 - quantile(soft, 0.42) / 100
   const fine = findChains(L, w, h, Math.max(1, Math.round(long / 800)), 0.12, long * 0.014)
+    .filter((c) => !bare(c.points))
     .filter((c) => c.points.filter((p) => taken.has(p)).length < c.points.length * 0.4 && c.points.reduce((s, p) => s + dark(p), 0) / c.points.length > cutoff && c.length < long * 0.2)
     .filter((c) => !is('black')(clampTo(c.points[Math.floor(c.points.length / 2)] as Vec2, w, h)[0], clampTo(c.points[Math.floor(c.points.length / 2)] as Vec2, w, h)[1]))
   const accents = budget(fine, (w + h) * 1.5 * effort)

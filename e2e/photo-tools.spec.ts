@@ -88,3 +88,12 @@ test('an upload keeps the way up its camera noted', async ({ page }) => {
   })
   expect((w ?? 0) / (h ?? 1)).toBeCloseTo(2 / 3, 1)
 })
+
+test('a wrong guess on a profile can be restarted as a side view', async ({ page }) => {
+  await open(page, 'loomis?photo=starter:portraits-11')
+  await page.getByRole('button', { name: 'Adjust it' }).click({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Profile, facing left' }).click()
+  await expect(page.getByText('In profile, facing your left.')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo my changes' }).click()
+  await expect(page.getByText('This fit is a guess.')).toBeVisible()
+})

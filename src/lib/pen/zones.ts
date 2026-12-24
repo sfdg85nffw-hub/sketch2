@@ -38,18 +38,20 @@ export interface Tones {
 }
 export const tonesOf = (px: Pixels): Tones => ({ width: px.width, height: px.height, L: labPlanes(px)[0] })
 
-/** Group a photo into flat areas of value. `cuts` overrides the automatic limits. */
-export function splitZones({ width: w, height: h, L }: Tones, count: ZoneCount, cuts?: readonly number[] | null): Zones {
+/** Group a photo into flat areas of value. `cuts` overrides the automatic limits. `sky` joins the lightest zone and has no say in the limits. */
+export function splitZones({ width: w, height: h, L }: Tones, count: ZoneCount, cuts?: readonly number[] | null, sky?: Uint8Array | null): Zones {
   const r = Math.max(1, Math.round(Math.max(w, h) / 260))
   const soft = blur(blur(L, w, h, r), w, h, r)
-  const limits = cuts?.length === count - 1 ? [...cuts].sort((a, b) => a - b) : valueCuts(soft, count)
+  const limits = cuts?.length === count - 1 ? [...cuts].sort((a, b) => a - b) : valueCuts(sky ? soft.filter((_, i) => !sky[i]) : soft, count)
   const dark = smoothLabels(labelByValue(soft, limits), w, h, count, r + 1)
   const labels = dark.map((v) => count - 1 - v)
+  const means = sky ? stepMeans(L.filter((_, i) => !sky[i]), labels.filter((_, i) => !sky[i]), count) : null
+  sky?.forEach((v, i) => v && (labels[i] = 0))
   const list = patches(labels, w, h, w * h * 0.0018)
-  const means = stepMeans(L, labels, count)
+  const value = means ?? stepMeans(L, labels, count)
   const zones = Array.from({ length: count }, (_, i): Zone => {
     const own = list.filter((p) => p.label === i).sort((a, b) => b.area - a.area)
-    return { number: i + 1, value: valueOfL(means[i] as number), share: own.reduce((s, p) => s + p.area, 0) / (w * h), patches: own }
+    return { number: i + 1, value: valueOfL(value[i] as number), share: own.reduce((s, p) => s + p.area, 0) / (w * h), patches: own }
   })
   return { width: w, height: h, labels, cuts: limits, zones }
 }

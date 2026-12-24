@@ -4,6 +4,7 @@ import { angleAt, flowField, headField, redirect } from '../src/lib/pen/field'
 import { hatch } from '../src/lib/pen/hatch'
 import { inkWarning, stagesFor, timePlan } from '../src/lib/pen/plan'
 import { findPerspective, findSegments, lineGap } from '../src/lib/pen/segments'
+import { findSky } from '../src/lib/pen/sky'
 import { splitZones, suggestTreatments, tonesOf, type Treatment } from '../src/lib/pen/zones'
 import { IDEAL_HEAD } from '../src/lib/loomis/construction'
 import { blur, type Pixels } from '../src/lib/color/regions'
@@ -109,7 +110,7 @@ describe('hatching', () => {
   })
 })
 
-const ask = (q: Partial<Request> = {}): Request => ({ count: 4, cuts: null, treatments: null, kind: null, turns: [], nib: { thin: 0.4, thick: 2.2 }, time: 0, ...q })
+const ask = (q: Partial<Request> = {}): Request => ({ count: 4, cuts: null, treatments: null, kind: null, turns: [], nib: { thin: 0.4, thick: 2.2 }, time: 0, sky: true, ...q })
 
 describe('the drawing', () => {
   const engine = new Engine(house, null, false)
@@ -159,5 +160,44 @@ describe('the plan', () => {
         expect(p.skip).toMatch(/^Leave out/)
         expect(stagesFor(a, 'paint-first', t, k, m).length).toBeGreaterThan(1)
       }
+  })
+})
+
+describe('sky', () => {
+  /** A dark blue sky crossed by a wire, over a white wall whose top edge slopes, with dark windows. */
+  const [w, h] = [480, 360]
+  const roof = (x: number) => 130 + x * 0.15
+  const view = (sky: [number, number, number]): Pixels => {
+    const data = new Uint8ClampedArray(w * h * 4)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const c = y < roof(x) ? (Math.abs(y - 50 - x * 0.1) < 2 ? [20, 20, 20] : sky) : y > roof(x) + 40 && x % 80 > 30 && y % 90 > 40 ? [30, 30, 30] : [236, 232, 224]
+        data.set([...c, 255], (y * w + x) * 4)
+      }
+    return { data, width: w, height: h }
+  }
+  const at = (m: Uint8Array | null, x: number, y: number) => m?.[y * w + x]
+
+  it('is found up to the roof, wires and all, and does not leak onto a white wall', () => {
+    const m = findSky(view([50, 90, 170]))
+    expect([at(m, 20, 20), at(m, 240, 74), at(m, 400, 170), at(m, 240, 185), at(m, 10, 300)]).toEqual([1, 1, 1, 0, 0])
+  })
+  it('is not made up where the top of the picture is a brown wall', () => {
+    expect(findSky(view([120, 90, 60]))).toBeNull()
+  })
+  it('stays bare paper unless asked otherwise', () => {
+    const engine = new Engine(view([50, 90, 170]), null, false, 'architecture')
+    const inSky = (r: ReturnType<Engine['plan']>) => [...r.lines.first, ...r.lines.second, ...r.lines.blacks].flatMap((l) => l.points).filter((p) => p[1] < roof(p[0]) - 12).length
+    const plan = engine.plan(ask({ kind: 'building' }))
+    expect(plan.sky).toBe(true)
+    expect(inSky(plan)).toBe(0)
+    expect(inSky(engine.plan(ask({ kind: 'building', sky: false })))).toBeGreaterThan(50)
+  })
+})
+
+describe('what the photo shows', () => {
+  it('trusts the subject over a figure the detector imagines in a wall', () => {
+    expect(new Engine(house, null, true).plan(ask()).kind).toBe('other')
+    expect(new Engine(house, null, true, 'architecture').plan(ask()).kind).toBe('building')
   })
 })
